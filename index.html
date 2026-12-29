@@ -767,15 +767,32 @@ upd();
 
 /* --- głębia 3D: żyroskop lub mysz --- */
 let gx = 0, gy = 0, cx3 = 0, cy3 = 0, base;
+let ileO = 0, ileM = 0, baseM, zgoda = 'niepotrzebna', nasluch = false;
+const lim = v => Math.max(-1, Math.min(1, v));
 function onTilt(e){
-  if (e.gamma == null) return;
-  if (!base) base = {g: e.gamma, b: e.beta};   // pozycja startowa = „na wprost”
-  gx = Math.max(-1, Math.min(1, (e.gamma - base.g) / 22)); gy = Math.max(-1, Math.min(1, (e.beta - base.b) / 22));
+  if (e.gamma == null || e.beta == null) return;
+  ileO++;
+  if (!base) base = {g: e.gamma, b: e.beta};
+  gx = lim((e.gamma - base.g) / 14); gy = lim((e.beta - base.b) / 14);
 }
+function onMotion(e){   // zapas: akcelerometr, gdy brak danych o orientacji
+  const a = e.accelerationIncludingGravity; if (!a || a.x == null) return;
+  ileM++; if (ileO) return;
+  if (!baseM) baseM = {x: a.x, y: a.y};
+  gx = lim((baseM.x - a.x) / 2.5); gy = lim((a.y - baseM.y) / 2.5);
+}
+function listen(){ if (nasluch) return; nasluch = true; addEventListener('deviceorientation', onTilt); addEventListener('devicemotion', onMotion); }
 function askTilt(){
-  const D = window.DeviceOrientationEvent; if (!D) return;
-  const on = () => addEventListener('deviceorientation', onTilt);
-  if (D.requestPermission) D.requestPermission().then(a => { if (a === 'granted') on(); }).catch(() => {}); else on();
+  listen();   // od razu, bez czekania na zgodę
+  for (const D of [window.DeviceOrientationEvent, window.DeviceMotionEvent])
+    if (D && D.requestPermission) D.requestPermission().then(a => { zgoda = a; }).catch(e => { zgoda = 'błąd: ' + e.name; });
+}
+// palec: przesuwanie po ekranie też porusza sceną
+addEventListener('touchmove', e => { if (drag) return; const t = e.touches[0]; gx = lim(t.clientX / innerWidth * 2 - 1); gy = lim(t.clientY / innerHeight * 2 - 1); }, {passive: true});
+// diagnostyka: dopisz #test na końcu adresu
+if (location.hash === '#test') {
+  const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:20;background:#000d;color:#fff;font:13px monospace;padding:8px;white-space:pre;pointer-events:none'; document.body.appendChild(d);
+  setInterval(() => d.textContent = 'https: ' + isSecureContext + '\nw ramce: ' + (window !== top) + '\nzgoda: ' + zgoda + '\norientacja: ' + ileO + '\nruch: ' + ileM + '\nograniczone animacje: ' + matchMedia('(prefers-reduced-motion:reduce)').matches + '\nx ' + gx.toFixed(2) + '  y ' + gy.toFixed(2), 300);
 }
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { gx = e.clientX / innerWidth * 2 - 1; gy = e.clientY / innerHeight * 2 - 1; } });
 (function(){
