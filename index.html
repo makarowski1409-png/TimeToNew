@@ -2,7 +2,7 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<title>Ostatnie godziny roku · dla Pauliny</title>
+<title>Ostatnie Godziny Roku </title>
 <meta name="claude:search" content="Elegancka sylwestrowa kartka: złoty zegar z przeciąganą wskazówką, która odmierza ostatnie godziny roku. Każda godzina odsłania kartę z życzeniami, w tle unoszą się bąbelki szampana i złote światła, a o północy zegar wybija dwanaście uderzeń, pojawia się 2027 i złote fajerwerki.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Great+Vibes&family=Cinzel:wght@500;700&display=swap">
@@ -23,7 +23,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--body)}
-body{background:radial-gradient(120% 90% at 50% 0%,#16306e 0%,#091640 48%,#040819 100%)}
+body{background:radial-gradient(120% 90% at 50% 0%,#26205c 0%,#100d30 48%,#060516 100%)}
 
 /* ===== Warstwy tła (uporządkowane, bez nadmiernego szumu) ===== */
 #sky{
@@ -89,6 +89,8 @@ header{
   width:100%;aspect-ratio:1;touch-action:none;cursor:grab;
   filter:drop-shadow(0 12px 28px rgba(0,0,0,.55));
   overflow:visible;
+  opacity:.90;   /* przezroczystość zegara */
+}
 }
 #dial:active{cursor:grabbing}
 #clk{
@@ -323,6 +325,11 @@ body:has(#mid.on) .cshint{display:none}
 @keyframes blysk{50%{filter:drop-shadow(0 0 10px #ffb6c9) drop-shadow(0 0 4px #ffe2a0)}}
 #sky,#isky{inset:-30px}
 #dial{will-change:transform}
+/* napis przy ptaszku – kolor zmienisz w "color" */
+#fly{opacity:1}
+#fly span{position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;font:italic 500 .78rem var(--body);letter-spacing:.08em;color:#e8c98a;opacity:.6;text-shadow:0 0 4px #000;animation:ptakhint 3s ease-in-out infinite;transition:opacity .6s}
+@keyframes ptakhint{50%{opacity:.35}}
+#fly.used span{opacity:0;animation:none}
 </style>
 </head>
 <body>
@@ -346,7 +353,7 @@ body:has(#mid.on) .cshint{display:none}
 <div id="intro"><div class="ik">Dla Pauliny</div><div class="il"></div><h1>Ostatnie godziny roku</h1><div class="id">31 grudnia 2026</div><button id="go" aria-label="Stuknij kieliszkami"><svg id="gsv" viewBox="0 0 240 200"></svg><span>stuknij kieliszkami</span></button></div>
 <div id="cnt"></div>
 <div id="mid"><div id="yr">2027</div><div id="fb"><h3 id="f1"></h3><div class="fl2"></div><p id="f2"></p><div class="sg" id="f3"></div><div class="stamp">00:00 · Warszawa<br>edycja limitowana 1/1</div><button id="re">Jeszcze raz</button></div></div>
-<button id="fly" aria-label="Złap kolibra"><svg viewBox="0 0 60 60" width="58" height="58"><path class="wg" d="M30 32Q22 4 8 6Q14 26 28 36Z" fill="#ff9ec7"/><path d="M14 46L26 34Q34 24 42 28L56 24L44 33Q40 44 26 40Z" fill="#f2c86b"/><circle cx="41" cy="31" r="1.5" fill="#120f36"/></svg></button>
+<button id="fly" aria-label="Złap kolibra"><svg viewBox="0 0 60 60" width="58" height="58"><path class="wg" d="M30 32Q22 4 8 6Q14 26 28 36Z" fill="#ff9ec7"/><path d="M14 46L26 34Q34 24 42 28L56 24L44 33Q40 44 26 40Z" fill="#f2c86b"/><circle cx="41" cy="31" r="1.5" fill="#120f36"/></svg><span>złap mnie ✦</span><span>złap mnie ✦</span></button>
 <div id="msg" aria-live="polite"></div>
 <button id="sd" aria-label="Dźwięk"></button>
 
@@ -387,7 +394,7 @@ const ROZDZIALY = [
   {h: 'Ostatni wieczór', t: ['Jeszcze kilka godzin i wszystko zacznie się od nowa. Dobrze zacząć to z lekkim sercem.']},
   {h: 'Jeszcze chwila', t: ['Zostało kilka minut. Przesuń wskazówkę do samej góry, a zegar wybije północ.']}
 ];
-const KONIEC = {t1: 'Szczęśliwego Nowego Roku, Paulino', t2: '', podpis: 'SM'};
+const KONIEC = {t1: 'Szczęśliwego Nowego Roku!!!', t2: '', podpis: 'SM'};
 const INTRO = {h: 'Ostatnie godziny roku', t: ['Przeciągnij złotą wskazówkę zgodnie z ruchem zegara. Każda godzina odsłoni kolejną kartę.'], hint: '↻ przeciągnij wskazówkę'};
 
 const $ = id => document.getElementById(id), pick = a => a[Math.random() * a.length | 0], N = ROZDZIALY.length, RM = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
@@ -666,7 +673,26 @@ $('moonb').onclick = () => {
   for (let i = 0; i < 90; i++) { const a = Math.random() * 6.283, v = 1 + Math.random() * 5; sp(x, y, Math.cos(a) * v, Math.sin(a) * v, pick([45, 48, 335, 265]), .012, 1.7, .04, .95, 82, 1); }
   for (let s = 0; s < 4; s++) setTimeout(() => { const vx = -(3 + Math.random() * 4), vy = 1.5 + Math.random() * 3.5; for (let k = 0; k < 22; k++) sp(x + vx * k * 1.6, y + vy * k * 1.6, vx, vy, 46, .04 - k * .001, 1.5, 0, .98, 86, 0); }, 200 + s * 180);
   for (let j = 0; j < 3; j++) setTimeout(() => { const o = document.createElement('div'); o.className = 'ring'; o.style.left = x + 'px'; o.style.top = y + 'px'; document.body.appendChild(o); setTimeout(() => o.remove(), 1600); }, j * 220);
-  const m = $('msg'); m.textContent = ['Księżyc słucha. Pomyśl życzenie ✦', 'Gwiazdy lecą dziś dla Ciebie', 'Niech 2027 świeci Ci tak jasno'][moonN++ % 3]; m.classList.add('on'); clearTimeout(window.moonT); window.moonT = setTimeout(() => m.classList.remove('on'), 2800);
+  const zyczenia = [
+ 
+  'Księżyc słucha. Pomyśl życzenie ✦',
+  'Gwiazdy lecą dziś dla Ciebie',
+  'Niech 2027 świeci Ci tak jasno',
+  'Mniej pośpiechu, więcej Twoich chwil',
+  'Niech dobre rzeczy same Cię znajdą',
+  'Twoje tempo. Twój piękny rok',
+  'Niech uśmiech nie znika bez powodu',
+  'Spokój w głowie, lekkość w sercu',
+  'Ciepłych ludzi i pysznych lunchy',
+  'Odwagi do tego, co w szufladzie',
+  'Niech marzenia nabiorą kształtu',
+  'Złap dziś oddech i odpuść wszystko',
+  'Dobrego wiatru na cały 2027',
+  'Księżyc potwierdza: będzie dobrze ✦',
+  'Niech codzienność będzie Ci łaskawa',
+  'Dużo słońca, nawet w środku zimy'
+];
+const m = $('msg'); m.textContent = zyczenia[moonN++ % zyczenia.length];m.classList.add('on'); clearTimeout(window.moonT); window.moonT = setTimeout(() => m.classList.remove('on'), 2800);
 };
 function petals(){
   for (let i = 0; i < 28; i++) {
@@ -759,6 +785,7 @@ function spell(txt){
   const f = $('fly'), m = $('msg'); let x = 40, y = 120, tx = 200, ty = 200, n = 0, next = 0, hide;
   const jump = () => { tx = Math.random() * (W - 70); ty = 70 + Math.random() * (H - 160); };
   const złap = () => {
+    f.classList.add('used');
     au(); n++; if (!graj('znicz')) tone(1900 + n % 3 * 300, .3, .09, 3200);
     for (let i = 0; i < 28; i++) { const a = Math.random() * 6.283, v = Math.random() * 4; sp(x + 29, y + 29, Math.cos(a) * v, Math.sin(a) * v, 46, .02, 1.6, .05, .94, 80, 1); }
     m.textContent = n % 3 === 1 ? 'Prawie! Spróbuj jeszcze raz.' : n % 3 === 2 ? 'Już prawie go masz…' : 'Masz go! Odblokowane złoto-szmaragdowe fajerwerki. Pomyśl życzenie, Paulino.';
