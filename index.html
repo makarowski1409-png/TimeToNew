@@ -352,17 +352,17 @@ body:has(#mid.on) .cshint{display:none}
 </head>
 <body>
 <div id="sky"></div><div id="isky"></div>
-<button id="moonb" aria-label="Dotknij księżyca"><svg id="moon" viewBox="74 15 22 22"><path d="M84 18a9 9 0 1 0 8 14 7 7 0 0 1-8-14z" fill="#fff0c4"/></svg><span>dotknij mnie ✦</span></button>
+<button id="moonb" aria-label="Dotknij księżyca"><svg id="moon" viewBox="74 15 22 22"><path d="M84 18a9 9 0 1 0 8 14 7 7 0 0 1-8-14z" fill="#fff0c4"/></svg><span>Dotknij mnie ✦</span></button>
 <div id="night" aria-hidden="true">
-  <div class="cshint" style="left:4vw;top:calc(6vh + clamp(58px,16.4vw,130px))">dotknij mnie ✦</div>
-  <div class="cshint" style="right:5vw;bottom:calc(5vh - 22px)">dotknij mnie ✦</div>
+  <div class="cshint" style="left:4vw;top:calc(6vh + clamp(58px,16.4vw,130px))">Dotknij Gwiazdy ✦</div>
+  <div class="cshint" style="right:5vw;bottom:calc(5vh - 22px)">Dotknij Gwiazdy ✦</div>
   <div id="mw"></div>
   <svg class="cs" style="left:4vw;top:6vh" viewBox="0 0 120 70"><path d="M5 45L45 12 75 58 115 38"/><circle cx="5" cy="45" r="2"/><circle cx="45" cy="12" r="2.5"/><circle cx="75" cy="58" r="2"/><circle cx="115" cy="38" r="2.5"/></svg>
   <svg class="cs" style="right:5vw;bottom:5vh" viewBox="0 0 120 70"><path d="M5 60L32 24 68 38 92 6 114 22"/><circle cx="5" cy="60" r="2"/><circle cx="32" cy="24" r="2.5"/><circle cx="68" cy="38" r="2"/><circle cx="92" cy="6" r="2.5"/><circle cx="114" cy="22" r="2"/></svg>
 </div>
 <canvas id="bk"></canvas><canvas id="fw"></canvas>
 <div id="wrap">
-  <header>Dla Pauliny · 31 grudnia 2026</header>
+  <header>· 31 grudnia 2026 ·</header>
   <div id="dw"><svg id="dial" viewBox="-100 -100 200 200" aria-label="Zegar: przeciągnij złotą wskazówkę"></svg><div id="clk">12:00</div></div>
   <section id="card"></section>
 </div>
@@ -370,7 +370,7 @@ body:has(#mid.on) .cshint{display:none}
 <div id="flash"></div>
 <div id="intro"><div class="ik">Dla Pauliny</div><div class="il"></div><h1>Ostatnie godziny roku</h1><div class="id">31 grudnia 2026</div><button id="go" aria-label="Stuknij kieliszkami"><svg id="gsv" viewBox="0 0 240 200"></svg><span>stuknij kieliszkami</span></button></div>
 <div id="cnt"></div>
-<div id="mid"><div id="yr">2027</div><div id="fb"><h3 id="f1"></h3><div class="fl2"></div><p id="f2"></p><div class="sg" id="f3"></div><div class="stamp">00:00 · Warszawa<br>edycja limitowana 1/1</div><button id="re">Jeszcze raz</button></div></div>
+<div id="mid"><div id="yr">2027</div><div id="fb"><h3 id="f1"></h3><div class="fl2"></div><p id="f2"></p><div class="sg" id="f3"></div><div class="stamp">00:00 · Warszawa<br>edycja limitowana 1/1</div><button id="re">Ja Chce Jeszcze Raz</button></div></div>
 <button id="fly" aria-label="Złap kolibra"><svg viewBox="0 0 60 60" width="58" height="58"><path class="wg" d="M30 32Q22 4 8 6Q14 26 28 36Z" fill="#ff9ec7"/><path d="M14 46L26 34Q34 24 42 28L56 24L44 33Q40 44 26 40Z" fill="#f2c86b"/><circle cx="41" cy="31" r="1.5" fill="#120f36"/></svg><span>złap mnie ✦</span><span>złap mnie ✦</span></button>
 <div id="msg" aria-live="polite"></div>
 <button id="sd" aria-label="Dźwięk"></button>
@@ -794,7 +794,7 @@ $('go').onclick = () => {
     if (!graj('kieliszki')) { tone(2637, .6, .14); tone(3520, .4, .09); tone(4186, .3, .06); } flash(); shakeIt();
     for (let i = 0; i < 80; i++) { const a = Math.random() * 6.283, v = Math.random() * 6; sp(cx, cy, Math.cos(a) * v, Math.sin(a) * v - 1, 38 + Math.random() * 20, .016, 1.6, .09, .94, 78, 1); }
   }, 1430);
-  setTimeout(() => { $('intro').classList.add('out'); $('isky').style.opacity = 0; spell('Paulina'); }, 1850);
+  setTimeout(() => { $('intro').classList.add('out'); $('isky').style.opacity = 0; spell('2027'); }, 1850);
   setTimeout(enter, 5800);
 };
 
