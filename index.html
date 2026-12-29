@@ -323,7 +323,6 @@ body:has(#mid.on) .cshint{display:none}
 @keyframes blysk{50%{filter:drop-shadow(0 0 10px #ffb6c9) drop-shadow(0 0 4px #ffe2a0)}}
 #sky,#isky{inset:-30px}
 #dial{will-change:transform}
-.morf .cshint,.morf #moonb{opacity:0!important;pointer-events:none}
 </style>
 </head>
 <body>
@@ -352,6 +351,27 @@ body:has(#mid.on) .cshint{display:none}
 <button id="sd" aria-label="Dźwięk"></button>
 
 <script>
+/* =================== TWOJE DŹWIĘKI ===================
+   1. Na GitHubie obok pliku strony utwórz folder  dzwieki  i wrzuć tam pliki (mp3 lub wav).
+   2. Wpisz nazwę pliku między apostrofami, np.:  ksiezyc: 'dzwieki/ksiezyc.mp3',
+   3. Puste '' = gra dotychczasowy dźwięk. Wielkość liter w nazwie ma znaczenie!
+   ====================================================== */
+const DZWIEKI = {
+  kieliszki:    '',   // stuknięcie kieliszkami
+  imie:         '',   // imię układające się z iskier
+  wejscie:      '',   // pojawienie się zegara
+  ksiezyc:      'harry_potter.mp3',   // kliknięcie w księżyc
+  znicz:        '',   // złapanie ptaszka (znicza)
+  konstelacje:  '',   // kliknięcie w gwiazdy
+  srodekZegara: '',   // kliknięcie w środek tarczy
+  godzina:      '',   // nowa karta (kolejna godzina)
+  tykanie:      '',   // kręcenie wskazówką (tylko bardzo krótki plik!)
+  sekret:       '',   // gwiazdka ok. 23:45
+  polnoc:       '',   // zegar dobił do 24:00
+  odliczanie:   '',   // każda liczba od 10 do 0 (plik do 1 s)
+  fajerwerki:   ''    // każdy wybuch (krótki plik)
+};
+
 /* ===== TU WPISZ SWOJE TEKSTY (treść bez zmian) ===== */
 const ROZDZIALY = [
   {h: 'Zatrzymajmy się na chwilę', t: ['Ten rok pędził tak szybko, że rzadko było kiedy powiedzieć coś ważnego. Dlatego zrobiłem Ci zegar, który odlicza ostatnie godziny roku powoli.']},
@@ -433,7 +453,19 @@ const au = () => { if (!AC) AC = new (window.AudioContext || window.webkitAudioC
 function tone(f, d, v, f2){ if (!snd || !AC) return; const o = AC.createOscillator(), g = AC.createGain(), T = AC.currentTime; o.frequency.setValueAtTime(f, T); if (f2) o.frequency.exponentialRampToValueAtTime(f2, T + d); g.gain.setValueAtTime(0, T); g.gain.linearRampToValueAtTime(v, T + .01); g.gain.exponentialRampToValueAtTime(.0005, T + d); o.connect(g); g.connect(AC.destination); o.start(); o.stop(T + d + .05); }
 function nz(d, v, f0, f1, ty){ if (!snd || !AC) return; const n = AC.sampleRate * d, b = AC.createBuffer(1, n, AC.sampleRate), o = b.getChannelData(0); for (let i = 0; i < n; i++) o[i] = Math.random() * 2 - 1; const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(), T = AC.currentTime; s.buffer = b; f.type = ty || 'lowpass'; f.frequency.setValueAtTime(f0, T); f.frequency.exponentialRampToValueAtTime(f1, T + d); g.gain.setValueAtTime(v, T); g.gain.exponentialRampToValueAtTime(.001, T + d); s.connect(f); f.connect(g); g.connect(AC.destination); s.start(); }
 const bell = (f, v) => { tone(f, 2.2, v); tone(f * 2.76, 1.2, v * .3); tone(f * 5.4, .6, v * .12); };
-$('sd').onclick = () => { snd = !snd; $('sd').innerHTML = snd ? ICON_ON : ICON_OFF; };
+/* --- własne pliki dźwiękowe --- */
+const BUF = {}, GRAJA = new Set();
+for (const k in DZWIEKI) if (DZWIEKI[k]) fetch(DZWIEKI[k])
+  .then(o => { if (!o.ok) throw new Error(o.status); return o.arrayBuffer(); })
+  .then(a => new OfflineAudioContext(1, 1, 44100).decodeAudioData(a))
+  .then(b => BUF[k] = b)
+  .catch(() => console.warn('Nie wczytano dźwięku:', DZWIEKI[k]));
+function graj(k){   // true = zagrał własny plik, więc domyślny dźwięk nie jest potrzebny
+  if (!BUF[k]) return false;
+  if (snd && AC) { const z = AC.createBufferSource(); z.buffer = BUF[k]; z.connect(AC.destination); GRAJA.add(z); z.onended = () => GRAJA.delete(z); z.start(); }
+  return true;
+}
+$('sd').onclick = () => { snd = !snd; if (!snd) GRAJA.forEach(z => z.stop()); $('sd').innerHTML = snd ? ICON_ON : ICON_OFF; };
 
 function card(i){
   const c = $('card'); c.classList.add('out');
@@ -464,7 +496,7 @@ function upd(){
   if (k !== idx) {
     const up = k > idx; idx = k; card(k);
     if (k >= 0 && up && ready) {
-      bell(660 + k * 55, .07);
+      if (!graj('godzina')) bell(660 + k * 55, .07);
       rocket(W * (.2 + Math.random() * .6), H * (.12 + Math.random() * .25), false);
       try { navigator.vibrate && navigator.vibrate(18); } catch (e) {}
     }
@@ -479,7 +511,7 @@ function secret(){
   if (mid) return; secretDone = true;
   const st = el('text', {x: 0, y: -36, 'text-anchor': 'middle', 'font-size': 26, fill: '#fff0c4', 'pointer-events': 'none'}); st.textContent = '✦';
   st.animate([{opacity: 0}, {opacity: 1}, {opacity: .2}, {opacity: 1}, {opacity: 0}], {duration: 4500}).onfinish = () => st.remove();
-  bell(1318, .07); setTimeout(() => bell(1760, .05), 250); say(SEKRET, 6500);
+  if (!graj('sekret')) { bell(1318, .07); setTimeout(() => bell(1760, .05), 250); } say(SEKRET, 6500);
 }
 let drag = false;
 function dust(deg){   // złoty pył za końcówką wskazówki przy szybkim ruchu
@@ -496,7 +528,7 @@ function setFrom(e){
   const now = performance.now(), v = Math.abs(n - lastRaw) / Math.max(16, now - lastT); lastRaw = n; lastT = now; speed = Math.min(1.5, Math.max(speed, v * 3));
   const h = Math.round(n / 30) * 30; if (Math.abs(n - h) < 7) n = h + (n - h) * .4;   // lekkie przyciąganie do pełnych godzin
   if (v > .35) dust(n);
-  if (Math.abs(n - lastTick) > 6) { lastTick = n; tone(1800, .03, .03, 1200); }
+  if (Math.abs(n - lastTick) > 6) { lastTick = n; if (!graj('tykanie')) tone(1800, .03, .03, 1200); }
   ang = n; upd();
 }
 svg.addEventListener('pointerdown', e => { if (mid || !ready) return; au(); const q = svg.getBoundingClientRect();
@@ -518,7 +550,7 @@ function sp(x, y, vx, vy, h, dc, r, g, dr, l, tw){ if (P.length < 2200) P.push({
 const PAL = [[45, 62], [335, 74], [215, 68], [150, 60], [48, 80], [280, 70], [20, 72], [190, 68], [0, 70], [95, 62], [325, 72], [345, 78]], R = [];
 const GE = [[45, 62], [48, 80], [150, 60], [155, 72]];
 function fire(x, y, big, type){
-  nz(big ? 1.2 : .7, big ? .7 : .35, 800, 50); if (big) { flash(); shakeIt(); }
+  if (!graj('fajerwerki')) nz(big ? 1.2 : .7, big ? .7 : .35, 800, 50); if (big) { flash(); shakeIt(); }
   const t = type || pick(['peony', 'peony', 'ring', 'willow', 'dual', 'rainbow']), A = pick(gold ? GE : PAL), B = pick(gold ? GE : PAL), n = big ? 320 : 160;
   const over = P.length + n + 60 - 2200;
   if (over > 0) P.splice(0, over);   // usuwamy najstarsze iskry, dzięki czemu nowy wybuch nigdy nie jest urwany (połówki i ćwiartki kręgów)
@@ -579,22 +611,22 @@ function midnight(){
   $('card').classList.add('out');
   $('wrap').style.transition = 'opacity 1.4s ease';
   setTimeout(() => $('wrap').style.opacity = 0, 500);
-  const cn = $('cnt'); cn.classList.add('on'); au(); bell(392, .18); tone(98, 1.8, .16);
+  const cn = $('cnt'); cn.classList.add('on'); au(); if (!graj('polnoc')) { bell(392, .18); tone(98, 1.8, .16); }
   let n = 10;
   (function step(){
     cn.textContent = n; cn.style.animation = 'none'; void cn.offsetWidth; cn.style.animation = 'cpop 1s both';
-    tone(n === 0 ? 1046 : 660 + (10 - n) * 40, .45, .13);
+    if (!graj('odliczanie')) tone(n === 0 ? 1046 : 660 + (10 - n) * 40, .45, .13);
     try { navigator.vibrate && navigator.vibrate(n <= 3 ? 60 : 20); } catch (e) {}
     if (n > 0) {
       rocket(W * (.12 + Math.random() * .76), H * (.12 + Math.random() * .3), false);
       if (n <= 5) rocket(W * (.12 + Math.random() * .76), H * (.12 + Math.random() * .3), n <= 2);
     }
     if (n === 0) {
-      for (let i = 0; i < 6; i++) setTimeout(() => fire(W * (.15 + (i % 3) * .35), H * (.2 + (i > 2) * .25), true, 'peony'), 300 + i * 90);
-      setTimeout(() => morph(() => {
-        grandFinale();
-        setTimeout(() => { $('fb').classList.add('on'); petals(); }, 1950);
-      }), 1500);
+      setTimeout(grandFinale, 650);
+      setTimeout(() => {
+        $('fb').classList.add('on');
+        petals();
+      }, 2600);
     } else {
       n--; setTimeout(step, 1000);
     }
@@ -630,7 +662,7 @@ $('moonb').onclick = () => {
   $('moon').animate([{transform: 'rotate(0deg) scale(1)'}, {transform: 'rotate(220deg) scale(1.35)', offset: .55}, {transform: 'rotate(360deg) scale(1)'}], {duration: 1500, easing: 'cubic-bezier(.3,.6,.2,1)'});
   $('mw').animate([{filter: 'brightness(1)'}, {filter: 'brightness(2.8)'}, {filter: 'brightness(1)'}], {duration: 1800});
   const r = $('moon').getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
-  [784, 988, 1175, 1568, 1976].forEach((f, i) => setTimeout(() => tone(f, 1.2, .07), i * 110));
+  if (!graj('ksiezyc')) [784, 988, 1175, 1568, 1976].forEach((f, i) => setTimeout(() => tone(f, 1.2, .07), i * 110));
   for (let i = 0; i < 90; i++) { const a = Math.random() * 6.283, v = 1 + Math.random() * 5; sp(x, y, Math.cos(a) * v, Math.sin(a) * v, pick([45, 48, 335, 265]), .012, 1.7, .04, .95, 82, 1); }
   for (let s = 0; s < 4; s++) setTimeout(() => { const vx = -(3 + Math.random() * 4), vy = 1.5 + Math.random() * 3.5; for (let k = 0; k < 22; k++) sp(x + vx * k * 1.6, y + vy * k * 1.6, vx, vy, 46, .04 - k * .001, 1.5, 0, .98, 86, 0); }, 200 + s * 180);
   for (let j = 0; j < 3; j++) setTimeout(() => { const o = document.createElement('div'); o.className = 'ring'; o.style.left = x + 'px'; o.style.top = y + 'px'; document.body.appendChild(o); setTimeout(() => o.remove(), 1600); }, j * 220);
@@ -672,7 +704,7 @@ $('go').onclick = () => {
     for (let j = 0; j < 3; j++) setTimeout(() => { const o = document.createElement('div'); o.className = 'ring'; o.style.left = cx + 'px'; o.style.top = cy + 'px'; document.body.appendChild(o); setTimeout(() => o.remove(), 1500); }, j * 220);
     for (let j = 0; j < 36; j++) sp(cx, cy, (Math.random() - .5) * 5, -4 - Math.random() * 6, 46, .012, 1.8, .22, .98, 82, 0);
     $('go').querySelector('span').textContent = 'Na zdrowie, Paulino ✦';
-    tone(2637, .6, .14); tone(3520, .4, .09); tone(4186, .3, .06); flash(); shakeIt();
+    if (!graj('kieliszki')) { tone(2637, .6, .14); tone(3520, .4, .09); tone(4186, .3, .06); } flash(); shakeIt();
     for (let i = 0; i < 80; i++) { const a = Math.random() * 6.283, v = Math.random() * 6; sp(cx, cy, Math.cos(a) * v, Math.sin(a) * v - 1, 38 + Math.random() * 20, .016, 1.6, .09, .94, 78, 1); }
   }, 1430);
   setTimeout(() => { $('intro').classList.add('out'); $('isky').style.opacity = 0; spell('Paulina'); }, 1850);
@@ -701,7 +733,7 @@ function spell(txt){
     const a = Math.random() * 6.283, r = Math.max(wc.width, wc.height) * (.38 + Math.random() * .48);
     pts.push({x: wc.width / 2 + Math.cos(a) * r, y: wc.height / 2 + Math.sin(a) * r, tx: x, ty: y, s: .05 + Math.random() * .05, vx: (Math.random() - .5) * 14, vy: (Math.random() - .5) * 14});
   }
-  const T0 = performance.now(); [523, 659, 784, 1046, 1318].forEach((f, k) => setTimeout(() => tone(f, 1.6, .07), k * 240));
+  const T0 = performance.now(); if (!graj('imie')) [523, 659, 784, 1046, 1318].forEach((f, k) => setTimeout(() => tone(f, 1.6, .07), k * 240));
   (function show(t){
     const e = t - T0; if (e > 4400) { wc.remove(); return; }
     w.globalCompositeOperation = 'destination-out'; w.fillStyle = 'rgba(0,0,0,.3)'; w.fillRect(0, 0, wc.width, wc.height);
@@ -727,7 +759,7 @@ function spell(txt){
   const f = $('fly'), m = $('msg'); let x = 40, y = 120, tx = 200, ty = 200, n = 0, next = 0, hide;
   const jump = () => { tx = Math.random() * (W - 70); ty = 70 + Math.random() * (H - 160); };
   const złap = () => {
-    au(); n++; tone(1900 + n % 3 * 300, .3, .09, 3200);
+    au(); n++; if (!graj('znicz')) tone(1900 + n % 3 * 300, .3, .09, 3200);
     for (let i = 0; i < 28; i++) { const a = Math.random() * 6.283, v = Math.random() * 4; sp(x + 29, y + 29, Math.cos(a) * v, Math.sin(a) * v, 46, .02, 1.6, .05, .94, 80, 1); }
     m.textContent = n % 3 === 1 ? 'Prawie! Spróbuj jeszcze raz.' : n % 3 === 2 ? 'Już prawie go masz…' : 'Masz go! Odblokowane złoto-szmaragdowe fajerwerki. Pomyśl życzenie, Paulino.';
     if (n % 3 === 0) { gold = true; const x0 = x + 29, y0 = y + 29;
@@ -749,7 +781,7 @@ function spell(txt){
 })();
 
 function enter(){
-  au(); bell(523, .12); bell(784, .09);
+  au(); if (!graj('wejscie')) { bell(523, .12); bell(784, .09); }
   [0, 480, 1020].forEach((d, i) => setTimeout(() => rocket(W * (.25 + i * .25), H * (.18 + Math.random() * .15), i === 2), d));
   setTimeout(() => {
     $('wrap').classList.add('on');
@@ -757,7 +789,7 @@ function enter(){
     (function sw(n){
       const u = Math.min((n - t0) / (A0 ? 2200 : 650), 1);
       ang = A0 * (1 - (1 - u) ** 3); upd();
-      if (Math.abs(ang - lastTick) > 6) { lastTick = ang; tone(1800, .03, .03, 1200); }
+      if (Math.abs(ang - lastTick) > 6) { lastTick = ang; if (!graj('tykanie')) tone(1800, .03, .03, 1200); }
       if (u < 1) requestAnimationFrame(sw); else ready = true;
     })(t0);
   }, 900);
@@ -797,55 +829,15 @@ if (location.hash === '#test') {
 }
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { gx = e.clientX / innerWidth * 2 - 1; gy = e.clientY / innerHeight * 2 - 1; } });
 (function(){
-  svg.insertAdjacentHTML('beforeend', '<defs><radialGradient id="szk"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><clipPath id="tar"><circle r="93"/></clipPath></defs><g clip-path="url(#tar)" pointer-events="none"><ellipse id="blik" rx="62" ry="42" fill="url(#szk)"/></g>');
   if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
   const warstwy = [['#sky', 6], ['#isky', 6], ['#mw', 12], ['.cs,.cshint', 22], ['#moonb', 12], ['#intro', -12], ['#dw', -9], ['#card', -5]];
   (function krok(){
-    if (!drag) { cx3 += (gx * .5 - cx3) * .07; cy3 += (gy * .5 - cy3) * .07; }   // przy kręceniu wskazówką scena stoi
+    if (!drag) { const cz = $('intro') ? .5 : .425; cx3 += (gx * cz - cx3) * .07; cy3 += (gy * cz - cy3) * .07; }   // przy kręceniu wskazówką scena stoi
     for (const [sel, m] of warstwy) document.querySelectorAll(sel).forEach(n => n.style.translate = (cx3 * m).toFixed(1) + 'px ' + (cy3 * m).toFixed(1) + 'px');
     svg.style.transform = 'perspective(700px) rotateX(' + (-cy3 * 11).toFixed(2) + 'deg) rotateY(' + (cx3 * 11).toFixed(2) + 'deg)';
-    $('blik').setAttribute('cx', -30 - cx3 * 55); $('blik').setAttribute('cy', -45 - cy3 * 55);
     requestAnimationFrame(krok);
   })();
 })();
-
-/* --- finał: iskry zastygają i układają się w 2027 → Paulina → serce → złoty deszcz --- */
-function morph(done){
-  document.body.classList.add('morf');
-  $('cnt').classList.remove('on');
-  const c = document.createElement('canvas'), w = innerWidth, h = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2);
-  c.width = w * dpr; c.height = h * dpr; c.style.zIndex = 7; document.body.appendChild(c);
-  const k = c.getContext('2d'); k.scale(dpr, dpr);
-  const n = w < 700 ? 1500 : 2600;
-  const pts = Array.from({length: n}, () => { const q = P.length ? pick(P) : {x: Math.random() * w, y: Math.random() * h * .6, h: 45, l: 70};
-    return {x: q.x + Math.random() * 6 - 3, y: q.y + Math.random() * 6 - 3, col: 'hsl(' + q.h + ',90%,' + Math.max(62, q.l) + '%)', vx: 0, vy: 0}; });
-  P.length = 0; R.length = 0;
-  function shape(draw){
-    const o = document.createElement('canvas'); o.width = w; o.height = h; const g = o.getContext('2d'); g.fillStyle = '#fff'; draw(g);
-    const d = g.getImageData(0, 0, w, h).data, out = [];
-    for (let y = 0; y < h; y += 3) for (let x = 0; x < w; x += 3) if (d[(y * w + x) * 4 + 3] > 128) out.push([x, y]);
-    out.sort(() => Math.random() - .5); return out;
-  }
-  const napis = (txt, font) => shape(g => { g.font = font.replace('#', 100); const fs = Math.min(100 * w * .86 / g.measureText(txt).width, h * .3); g.font = font.replace('#', fs); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, w / 2, h * .42); });
-  const serce = shape(g => { const s = Math.min(w, h) / 44; g.beginPath(); for (let t = 0; t <= 6.3; t += .05) g.lineTo(w / 2 + s * 16 * Math.sin(t) ** 3, h * .42 - s * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))); g.fill(); });
-  const cele = [napis('2027', "700 #px 'Playfair Display',serif"), napis('Paulina', "400 #px 'Great Vibes',cursive"), serce];
-  const START = [700, 2900, 5100], DESZCZ = 7100, KONIEC_T = 10300, T0 = performance.now();
-  let etap = -1, prev = T0, rain = false;
-  [523, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 1.6, .07), START[i]));
-  (function step(now){
-    const e = now - T0, dt = Math.max(0, Math.min((now - prev) / 16.67, 3)); prev = now;
-    if (e > KONIEC_T) { c.remove(); document.body.classList.remove('morf'); return; }
-    if (etap < 2 && e >= START[etap + 1]) { const t = cele[++etap]; pts.forEach((q, i) => { const a = t[i % t.length] || [w / 2, h / 2]; q.tx = a[0]; q.ty = a[1]; q.s = .05 + Math.random() * .07; }); }
-    if (!rain && e >= DESZCZ) { rain = true; done(); pts.forEach(q => { q.vx = (Math.random() - .5) * 4; q.vy = -Math.random() * 3; q.col = pick(['#ffdf8a', '#e8c98a', '#fff0c4']); q.floor = h - 4 - Math.random() * 26; }); }
-    k.clearRect(0, 0, w, h); k.globalAlpha = rain ? Math.max(0, Math.min(1, (KONIEC_T - e) / 1400)) : 1;
-    for (const q of pts) {
-      if (rain) { q.vy += .22 * dt; q.x += q.vx * dt; q.y += q.vy * dt; if (q.y > q.floor) { q.y = q.floor; q.vy *= -.42; q.vx *= .8; } }
-      else if (etap >= 0) { const f = 1 - Math.pow(1 - q.s, dt); q.x += (q.tx - q.x) * f; q.y += (q.ty - q.y) * f; }
-      k.fillStyle = q.col; const z = Math.random() < .03 ? 3.6 : 2.2; k.fillRect(q.x, q.y, z, z);
-    }
-    requestAnimationFrame(step);
-  })(T0);
-}
 
 /* --- środek tarczy: złota fala i wszystkie kropki naraz --- */
 let waveT;
@@ -853,7 +845,7 @@ function wave(){
   const c = el('circle', {r: 5, fill: 'none', stroke: '#fff0c4', 'stroke-width': 2, 'pointer-events': 'none'});
   c.animate([{r: '5px', opacity: 1}, {r: '97px', opacity: 0}], {duration: 1100, easing: 'ease-out'}).onfinish = () => c.remove();
   SM.forEach(k => { k.setAttribute('fill', '#fff0c4'); k.setAttribute('r', 3.6); });
-  bell(880, .06);
+  if (!graj('srodekZegara')) bell(880, .06);
   clearTimeout(waveT); waveT = setTimeout(() => SM.forEach((k, i) => { const on = ang >= ST[i] - 3; k.setAttribute('fill', on ? '#fff0c4' : '#070d24'); k.setAttribute('r', on ? 2.8 : 2.2); }), 900);
 }
 
@@ -868,7 +860,7 @@ function hitStar(x, y){
 }
 function playStar(c){
   au(); const all = c.querySelectorAll('circle'), s = all[(c.n = (c.n || 0)) % all.length]; c.n++;
-  tone(NUTY[starN++ % NUTY.length], 1.4, .08);
+  if (!graj('konstelacje')) tone(NUTY[starN++ % NUTY.length], 1.4, .08);
   c.querySelector('path').animate([{stroke: '#fff0c4', strokeWidth: '1.8px', opacity: 1, filter: 'drop-shadow(0 0 4px #ffd76a)'}, {}], {duration: 1100});
   c.animate([{opacity: 1}, {opacity: .42}], {duration: 1100});
   const b = s.getBoundingClientRect();
