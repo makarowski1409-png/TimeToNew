@@ -330,6 +330,24 @@ body:has(#mid.on) .cshint{display:none}
 #fly span{position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;font:italic 500 .78rem var(--body);letter-spacing:.08em;color:#e8c98a;opacity:.6;text-shadow:0 0 4px #000;animation:ptakhint 3s ease-in-out infinite;transition:opacity .6s}
 @keyframes ptakhint{50%{opacity:.35}}
 #fly.used span{opacity:0;animation:none}
+/* godzina pod zegarem */
+#clk{margin-top:10px;font-weight:700;font-size:1.3rem}
+/* ramka z życzeniami */
+#card{display:flex;flex-direction:column;border-color:transparent;box-shadow:0 20px 56px rgba(0,0,0,.48),inset 0 1px 0 #fff3,inset 0 0 26px #e8c98a26,inset 0 0 60px #ff9ec71a}
+#card>*{flex-shrink:0}
+#card{scrollbar-width:none}
+#card::-webkit-scrollbar{display:none}
+.tlo{position:sticky;top:0;height:0;z-index:-1;pointer-events:none}
+.tlo>div,.tlo>span{position:absolute;left:-26px;right:-26px;top:-24px;height:var(--h,300px);border-radius:20px}
+.tlo>span{padding:1.5px;background:linear-gradient(150deg,#fff0c4cc,#e8c98a33 30%,#ff9ec766 55%,#e8c98a22 75%,#fff0c4aa);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.tlo>div{overflow:hidden;opacity:.13;-webkit-mask-image:radial-gradient(closest-side,#000 55%,transparent);mask-image:radial-gradient(closest-side,#000 55%,transparent)}
+.tlo i{position:absolute;top:-20px;width:14px;height:11px;border-radius:12px 2px;background:linear-gradient(135deg,#ffd6e6,#ff5fa2);animation:roza linear infinite}
+@keyframes roza{to{transform:translate(30px,calc(var(--h,300px) + 40px)) rotate(400deg)}}
+.stopka{margin-top:auto;padding-top:14px;text-align:center;font:500 .72rem var(--serif);letter-spacing:.3em;color:var(--gold);opacity:.75}
+.stopka b{display:flex;align-items:center;gap:10px;font-weight:500;margin-bottom:6px}
+.stopka b::before,.stopka b::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#e8c98a88)}
+.stopka b::after{transform:scaleX(-1)}
+@media (prefers-reduced-motion:reduce){.tlo>div{display:none}}
 </style>
 </head>
 <body>
@@ -363,11 +381,18 @@ body:has(#mid.on) .cshint{display:none}
    2. Wpisz nazwę pliku między apostrofami, np.:  ksiezyc: 'dzwieki/ksiezyc.mp3',
    3. Puste '' = gra dotychczasowy dźwięk. Wielkość liter w nazwie ma znaczenie!
    ====================================================== */
+const ROZE = {
+  ile: 10,               // ile płatków w ramce
+  przezroczystosc: .13,  // 0 = niewidoczne, 1 = pełny kolor
+  rozmiar: 14,           // szerokość płatka w px
+  czas: 11,              // sekundy opadania (więcej = wolniej)
+  kolor1: '#ffd6e6', kolor2: '#ff5fa2'
+};
 const DZWIEKI = {
   kieliszki:    '',   // stuknięcie kieliszkami
   imie:         '',   // imię układające się z iskier
   wejscie:      '',   // pojawienie się zegara
-  ksiezyc:      'harry_potter.mp3',   // kliknięcie w księżyc
+  ksiezyc:      'C:\Users\Sebastian\Downloads\harry_potter.mp3',   // kliknięcie w księżyc
   znicz:        '',   // złapanie ptaszka (znicza)
   konstelacje:  '',   // kliknięcie w gwiazdy
   srodekZegara: '',   // kliknięcie w środek tarczy
@@ -417,8 +442,9 @@ el('circle', {r: 98, fill: 'url(#g)'});
 el('circle', {r: 94.5, fill: '#070d24'});
 el('circle', {r: 93, fill: 'url(#f)', stroke: '#e8c98a', 'stroke-opacity': .5, 'stroke-width': .5});
 for (let i = 0; i < 60; i++) {
-  const l = i % 5 ? 2.6 : 6;
-  el('line', {x1: 0, y1: -90, x2: 0, y2: -90 + l, stroke: '#e8c98a', 'stroke-width': i % 5 ? .5 : 1.2, transform: 'rotate(' + i * 6 + ')'});
+  if (i % 5 === 0) continue;   // godziny oznaczają same kropki, bez „nóżek”
+  const l = 2.6;
+  el('line', {x1: 0, y1: -90, x2: 0, y2: -90 + l, stroke: '#e8c98a', 'stroke-width': .5, transform: 'rotate(' + i * 6 + ')'});
 }
 RM.forEach((r, i) => {
   const a = i * Math.PI / 6;
@@ -439,7 +465,7 @@ for (let i = 0; i < N; i++) {
     cx: 84 * Math.sin(a * Math.PI / 180),
     cy: -84 * Math.cos(a * Math.PI / 180),
     r: 2.3,
-    fill: '#070d24',
+    fill: '#a8854a',
     stroke: '#e8c98a',
     'stroke-width': .8
   }));
@@ -447,11 +473,12 @@ for (let i = 0; i < N; i++) {
 
 const mh = el('g', {}); el('polygon', {points: '0,-80 1.8,-8 0,10 -1.8,-8', fill: '#fff0c4'}, mh);
 const hand = el('g', {});
-el('line', {x1: 0, y1: -56, x2: 0, y2: -77, stroke: '#e8c98a', 'stroke-width': 1.4, 'stroke-linecap': 'round'}, hand);
 el('polygon', {points: '0,-60 3.4,-10 0,9 -3.4,-10', fill: '#e8c98a', stroke: '#fff0c4', 'stroke-width': .5}, hand);
-el('circle', {id: 'glow', cx: 0, cy: -84, r: 12, fill: '#fff0c4', opacity: .3}, hand);
-el('circle', {cx: 0, cy: -84, r: 7.2, fill: 'url(#g)', stroke: '#fff8', 'stroke-width': .8}, hand);
+el('circle', {id: 'glow', cx: 0, cy: -84, r: 8, fill: '#fff0c4', opacity: .3}, hand);
+el('circle', {cx: 0, cy: -84, r: 5, fill: 'url(#g)', stroke: '#fff8', 'stroke-width': .8}, hand);
 el('circle', {r: 4.2, fill: 'url(#g)'}, hand);
+// cyfry nad wskazówkami, żeby żadna ich nie przysłaniała (szczególnie XII)
+svg.querySelectorAll(':scope > text').forEach(t => { t.setAttribute('style', 'paint-order:stroke;stroke:#0d1740;stroke-width:3px;pointer-events:none'); svg.appendChild(t); });
 
 /* --- stan, karty, dźwięk --- */
 let speed = 0, lastRaw = 0, lastT = 0, secretT = 0, secretDone = false, gold = false;
@@ -479,12 +506,16 @@ function card(i){
   setTimeout(() => {
     const d = i < 0 ? INTRO : ROZDZIALY[i];
     c.innerHTML = '<div class="no">' + (i < 0 ? '✦' : tl(ST[i])) + '</div><div class="ln"></div><h2></h2>' + d.t.map(() => '<p></p>').join('') + (i < 0 || (i === 0 && A0 === 0) ? '<div class="hint"></div>' : '');
+    const dw = n => String(n).padStart(2, '0');
+    c.insertAdjacentHTML('beforeend', '<div class="stopka"><b>✦</b>' + (i < 0 ? '' : dw(i + 1) + ' / ' + dw(N)) + '</div>');
+    c.insertAdjacentHTML('afterbegin', '<div class="tlo" aria-hidden="true"><div style="opacity:' + ROZE.przezroczystosc + '">' + Array.from({length: ROZE.ile}, (_, k) => '<i style="left:' + (4 + k * 90 / ROZE.ile) + '%;width:' + ROZE.rozmiar + 'px;height:' + ROZE.rozmiar * .8 + 'px;background:linear-gradient(135deg,' + ROZE.kolor1 + ',' + ROZE.kolor2 + ');animation-duration:' + (ROZE.czas + k % 4 * 2) + 's;animation-delay:-' + (k * 3.7 % ROZE.czas).toFixed(1) + 's"></i>').join('') + '</div><span></span></div>');
     c.querySelector('h2').textContent = d.h;
     c.querySelectorAll('p').forEach((p, k) => p.textContent = d.t[k]);
     const hn = c.querySelector('.hint'); if (hn) hn.textContent = INTRO.hint;
     c.scrollTop = 0; c.classList.remove('out');
   }, 340);
 }
+new ResizeObserver(() => $('card').style.setProperty('--h', $('card').offsetHeight + 'px')).observe($('card'));
 function upd(){
   hand.setAttribute('transform', 'rotate(' + ang + ')');
   mh.setAttribute('transform', 'rotate(' + (ang * 12 % 360) + ')');
@@ -497,7 +528,7 @@ function upd(){
   ST.forEach((s, i) => { if (ang >= s - 3) k = i; });
   SM.forEach((dot, i) => {
     const active = ang >= ST[i] - 3;
-    dot.setAttribute('fill', active ? '#fff0c4' : '#070d24');
+    dot.setAttribute('fill', active ? '#fff0c4' : '#a8854a');
     dot.setAttribute('r', active ? 2.8 : 2.2);
   });
   if (k !== idx) {
@@ -664,13 +695,43 @@ function grandFinale(){
 }
 /* --- księżyc: po dotknięciu obraca się, sypie iskrami, spadającymi gwiazdami i rozjaśnia drogę mleczną --- */
 let moonN = 0;
+// kolor tarczy, poświata, barwa iskier (0–360), kształt wybuchu
+const FAZY = [
+  ['#eef3ff', '#c9d8ff', 215, 'kolo'],
+  ['#ffe2a0', '#ffc14d', 45, 'serce'],
+  ['#ffe3ee', '#ff7eb9', 335, 'gwiazda'],
+  ['#d9fff0', '#35d3a0', 155, 'spirala'],
+  ['#dcecff', '#5aa8ff', 210, 'pierscien'],
+  ['#eadcff', '#b99cff', 265, 'kwiat'],
+  ['#ffd9c2', '#ff8a4d', 20, 'fontanna'],
+  ['#ffd0d0', '#ff5468', 355, 'podwojny'],
+  ['#d6fbff', '#3fe0f0', 185, 'krzyz'],
+  ['#fffbe0', '#fff06a', 55, 'deszcz']
+];
+function iskry(x, y, barwa, k){
+  for (let i = 0; i < 90; i++) {
+    const a = i / 90 * 6.283; let v = 4, vx, vy, g = .02;
+    if (k === 'kolo') v = 1 + Math.random() * 5;
+    if (k === 'gwiazda') v = 2 + 3.5 * Math.abs(Math.cos(a * 2.5)) ** 3;
+    if (k === 'spirala') v = .8 + i / 18;
+    if (k === 'kwiat') v = 1.5 + 3.5 * Math.abs(Math.sin(a * 3));
+    if (k === 'podwojny') v = i % 2 ? 2.4 : 5;
+    const q = k === 'spirala' ? a * 3 : k === 'krzyz' ? (i % 4) * 1.571 : a;
+    if (k === 'krzyz') v = .5 + i / 16;
+    vx = Math.cos(q) * v; vy = Math.sin(q) * v;
+    if (k === 'serce') { vx = 16 * Math.sin(a) ** 3 / 3.6; vy = -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 3.6; }
+    if (k === 'fontanna') { vx = (Math.random() - .5) * 4; vy = -2 - Math.random() * 6; g = .2; }
+    if (k === 'deszcz') { vx = (Math.random() - .5) * 8; vy = Math.random() * 2; g = .09; }
+    sp(x, y, vx, vy, barwa, .012, 1.8, g, .95, 78, 1);
+  }
+}
 $('moonb').onclick = () => {
   au(); $('moonb').classList.add('used');
   $('moon').animate([{transform: 'rotate(0deg) scale(1)'}, {transform: 'rotate(220deg) scale(1.35)', offset: .55}, {transform: 'rotate(360deg) scale(1)'}], {duration: 1500, easing: 'cubic-bezier(.3,.6,.2,1)'});
   $('mw').animate([{filter: 'brightness(1)'}, {filter: 'brightness(2.8)'}, {filter: 'brightness(1)'}], {duration: 1800});
   const r = $('moon').getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
   if (!graj('ksiezyc')) [784, 988, 1175, 1568, 1976].forEach((f, i) => setTimeout(() => tone(f, 1.2, .07), i * 110));
-  for (let i = 0; i < 90; i++) { const a = Math.random() * 6.283, v = 1 + Math.random() * 5; sp(x, y, Math.cos(a) * v, Math.sin(a) * v, pick([45, 48, 335, 265]), .012, 1.7, .04, .95, 82, 1); }
+  const faz = FAZY[faza % FAZY.length]; iskry(x, y, faz[2], faz[3]);
   for (let s = 0; s < 4; s++) setTimeout(() => { const vx = -(3 + Math.random() * 4), vy = 1.5 + Math.random() * 3.5; for (let k = 0; k < 22; k++) sp(x + vx * k * 1.6, y + vy * k * 1.6, vx, vy, 46, .04 - k * .001, 1.5, 0, .98, 86, 0); }, 200 + s * 180);
   for (let j = 0; j < 3; j++) setTimeout(() => { const o = document.createElement('div'); o.className = 'ring'; o.style.left = x + 'px'; o.style.top = y + 'px'; document.body.appendChild(o); setTimeout(() => o.remove(), 1600); }, j * 220);
   const zyczenia = [
@@ -832,12 +893,16 @@ function onTilt(e){
   if (e.gamma == null || e.beta == null) return;
   ileO++;
   if (!base) base = {g: e.gamma, b: e.beta};
+  // punkt „na wprost” powoli podąża za telefonem, więc efekt nie blokuje się na skraju
+  if (Math.abs(e.gamma - base.g) > 60 || Math.abs(e.beta - base.b) > 60) base = {g: e.gamma, b: e.beta};
+  base.g += (e.gamma - base.g) * .02; base.b += (e.beta - base.b) * .02;
   gx = lim((e.gamma - base.g) / 14); gy = lim((e.beta - base.b) / 14);
 }
 function onMotion(e){   // zapas: akcelerometr, gdy brak danych o orientacji
   const a = e.accelerationIncludingGravity; if (!a || a.x == null) return;
   ileM++; if (ileO) return;
   if (!baseM) baseM = {x: a.x, y: a.y};
+  baseM.x += (a.x - baseM.x) * .02; baseM.y += (a.y - baseM.y) * .02;
   gx = lim((baseM.x - a.x) / 2.5); gy = lim((a.y - baseM.y) / 2.5);
 }
 function listen(){ if (nasluch) return; nasluch = true; addEventListener('deviceorientation', onTilt); addEventListener('devicemotion', onMotion); }
@@ -873,7 +938,7 @@ function wave(){
   c.animate([{r: '5px', opacity: 1}, {r: '97px', opacity: 0}], {duration: 1100, easing: 'ease-out'}).onfinish = () => c.remove();
   SM.forEach(k => { k.setAttribute('fill', '#fff0c4'); k.setAttribute('r', 3.6); });
   if (!graj('srodekZegara')) bell(880, .06);
-  clearTimeout(waveT); waveT = setTimeout(() => SM.forEach((k, i) => { const on = ang >= ST[i] - 3; k.setAttribute('fill', on ? '#fff0c4' : '#070d24'); k.setAttribute('r', on ? 2.8 : 2.2); }), 900);
+  clearTimeout(waveT); waveT = setTimeout(() => SM.forEach((k, i) => { const on = ang >= ST[i] - 3; k.setAttribute('fill', on ? '#fff0c4' : '#a8854a'); k.setAttribute('r', on ? 2.8 : 2.2); }), 900);
 }
 
 /* --- konstelacje i spadająca gwiazda --- */
@@ -899,7 +964,6 @@ addEventListener('pointerdown', e => {
 });
 
 /* --- fazy księżyca --- */
-const FAZY = [['#eef3ff', '#c9d8ff'], ['#ffe2a0', '#ffc14d'], ['#fff0e6', '#ff7eb9']];
 let faza = 0;
 $('moonb').addEventListener('click', () => {
   const [kolor, halo] = FAZY[faza++ % FAZY.length];
