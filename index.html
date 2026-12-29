@@ -787,6 +787,7 @@ function askTilt(){
   for (const D of [window.DeviceOrientationEvent, window.DeviceMotionEvent])
     if (D && D.requestPermission) D.requestPermission().then(a => { zgoda = a; }).catch(e => { zgoda = 'błąd: ' + e.name; });
 }
+listen();   // działa od razu po otwarciu strony (iPhone dopiero po zgodzie przy kieliszkach)
 // palec: przesuwanie po ekranie też porusza sceną
 addEventListener('touchmove', e => { if (drag) return; const t = e.touches[0]; gx = lim(t.clientX / innerWidth * 2 - 1); gy = lim(t.clientY / innerHeight * 2 - 1); }, {passive: true});
 // diagnostyka: dopisz #test na końcu adresu
@@ -798,9 +799,9 @@ addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { gx = e.c
 (function(){
   svg.insertAdjacentHTML('beforeend', '<defs><radialGradient id="szk"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><clipPath id="tar"><circle r="93"/></clipPath></defs><g clip-path="url(#tar)" pointer-events="none"><ellipse id="blik" rx="62" ry="42" fill="url(#szk)"/></g>');
   if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
-  const warstwy = [['#sky', 6], ['#isky', 6], ['#mw', 12], ['.cs,.cshint', 22], ['#moonb', 12], ['#dw', -9], ['#card', -5]];
+  const warstwy = [['#sky', 6], ['#isky', 6], ['#mw', 12], ['.cs,.cshint', 22], ['#moonb', 12], ['#intro', -12], ['#dw', -9], ['#card', -5]];
   (function krok(){
-    if (!drag) { cx3 += (gx - cx3) * .07; cy3 += (gy - cy3) * .07; }   // przy kręceniu wskazówką scena stoi
+    if (!drag) { cx3 += (gx * .5 - cx3) * .07; cy3 += (gy * .5 - cy3) * .07; }   // przy kręceniu wskazówką scena stoi
     for (const [sel, m] of warstwy) document.querySelectorAll(sel).forEach(n => n.style.translate = (cx3 * m).toFixed(1) + 'px ' + (cy3 * m).toFixed(1) + 'px');
     svg.style.transform = 'perspective(700px) rotateX(' + (-cy3 * 11).toFixed(2) + 'deg) rotateY(' + (cx3 * 11).toFixed(2) + 'deg)';
     $('blik').setAttribute('cx', -30 - cx3 * 55); $('blik').setAttribute('cy', -45 - cy3 * 55);
