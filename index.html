@@ -1260,5 +1260,87 @@ $('card').addEventListener('scroll', () => { const c = $('card'), b = c.getBound
   d.addEventListener('click', e => { if (e.target === d) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) zamknij(); } });
 })();
 </script>
+<!-- ekran otwarcia: zaproszenie z pieczęcią; dotknięcie włącza muzykę wstępu i odsłania kieliszki -->
+<div id="otworz" role="button" tabindex="0" aria-label="Otwórz zaproszenie">
+  <div class="niebo" aria-hidden="true"></div>
+  <div class="ramka">
+    <div class="o-nad">W BLASKU GWIAZD</div>
+    <div class="o-imie"></div>
+    <div class="o-kreska" aria-hidden="true">✦</div>
+    <div class="koperta" aria-hidden="true">
+      <div class="tyl"></div>
+      <div class="list"><b>2027</b><span>czeka na Ciebie</span></div>
+      <div class="przod"></div>
+      <div class="klapa"></div>
+      <div class="lak">SM</div>
+    </div>
+    <div class="o-dotknij">dotknij, aby otworzyć</div>
+    <div class="o-data">31 · 12 · 2026</div>
+  </div>
+</div>
+<style>
+#otworz{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;
+  background:radial-gradient(60% 40% at 50% 45%,#ff9ec722,transparent),radial-gradient(120% 90% at 50% 0%,#26205c,#100d30 48%,#060516);transition:opacity 1s,transform 1s}
+#otworz.znika{opacity:0;transform:scale(1.08);pointer-events:none}
+#otworz .niebo{position:absolute;inset:0}
+#otworz .niebo i{position:absolute;border-radius:50%;background:#fff0c4;box-shadow:0 0 8px #e8c98a;animation:oGwiazda ease-in-out infinite}
+#otworz .niebo u{position:absolute;top:-20px;width:14px;height:11px;border-radius:12px 2px;background:linear-gradient(135deg,#ffd6e6,#ff5fa2);opacity:.45;animation:oPlatek linear infinite}
+#otworz .ramka{position:relative;width:min(86vw,370px);padding:34px 22px 26px;text-align:center;border:1.5px solid transparent;border-radius:24px;
+  background:linear-gradient(165deg,#2b2360b3,#0a0d28d9) padding-box,linear-gradient(150deg,#fff0c4,#e8c98a44 30%,#ff9ec7aa 58%,#e8c98a33 78%,#fff0c4) border-box;
+  box-shadow:0 26px 70px #000a,0 0 50px #ff9ec726,inset 0 0 30px #e8c98a1f;animation:oWejscie 1.4s cubic-bezier(.2,.8,.2,1) both}
+#otworz .o-nad{font:600 .7rem var(--serif);letter-spacing:.42em;color:#e8c98a}
+#otworz .o-imie{font:400 3.3rem/1.25 'Great Vibes',cursive;margin-top:6px;padding:0 6px;background:linear-gradient(100deg,#e8c98a,#fff3c8 35%,#ff9ec7 60%,#e8c98a);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:oBlysk 5s linear infinite}
+#otworz .o-kreska{display:flex;align-items:center;gap:10px;margin:4px 0 40px;color:#e8c98a;font-size:.75rem}
+#otworz .o-kreska::before,#otworz .o-kreska::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#e8c98a99,transparent)}
+.koperta{position:relative;width:230px;height:150px;margin:0 auto;perspective:700px;filter:drop-shadow(0 16px 22px #0009);animation:oUnosi 4s ease-in-out infinite}
+.koperta>div{position:absolute;box-sizing:border-box}
+.koperta .tyl{inset:0;border-radius:10px;background:linear-gradient(160deg,#4a3a86,#2a2058)}
+.koperta .list{left:14px;right:14px;top:14px;height:118px;border-radius:8px;z-index:1;display:flex;flex-direction:column;align-items:center;padding-top:16px;background:linear-gradient(#fffaf0,#f6e6c4);color:#3a1c2e;transition:transform .9s .45s cubic-bezier(.2,.8,.2,1)}
+.koperta .list b{font:700 2rem var(--serif);letter-spacing:.08em}
+.koperta .list span{font:400 1.3rem 'Great Vibes',cursive}
+.koperta .przod{inset:0;z-index:2;border-radius:0 0 10px 10px;background:linear-gradient(90deg,#3d2f78 50%,#352870 50%);clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%)}
+.koperta .klapa{left:0;right:0;top:0;height:88px;z-index:3;transform-origin:top;background:linear-gradient(#6a54b0,#46368a);clip-path:polygon(0 0,100% 0,50% 100%);transition:transform .6s,z-index 0s .3s}
+.koperta .lak{left:50%;top:58px;z-index:4;width:58px;height:58px;margin-left:-29px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:2px 5px 0 0;font:400 1.2rem/1 'Great Vibes',cursive;color:#3a1c2e;
+  background:linear-gradient(135deg,#fff0c4,#e8c98a 45%,#ff9ec7);box-shadow:0 0 0 4px #e8c98a40,0 0 24px #ff9ec788;animation:oPuls 2.2s ease-in-out infinite;transition:opacity .4s,scale .4s}
+#otworz.otwarta .klapa{transform:rotateX(180deg);z-index:0}
+#otworz.otwarta .list{transform:translateY(-60px)}
+#otworz.otwarta .lak{opacity:0;scale:1.8;animation:none}
+#otworz .o-dotknij{margin-top:30px;font:italic 500 1.15rem var(--body);letter-spacing:.08em;color:#fff0c4;animation:oMig 2.4s ease-in-out infinite}
+#otworz .o-data{margin-top:14px;font:500 .68rem var(--serif);letter-spacing:.35em;color:#e8c98a99}
+@keyframes oGwiazda{50%{opacity:.15;transform:scale(.6)}}
+@keyframes oPlatek{to{transform:translate(50px,110vh) rotate(420deg)}}
+@keyframes oWejscie{from{opacity:0;transform:translateY(30px) scale(.94)}}
+@keyframes oBlysk{to{background-position:-250% 0}}
+@keyframes oUnosi{50%{transform:translateY(-7px)}}
+@keyframes oPuls{50%{transform:scale(1.09)}}
+@keyframes oMig{50%{opacity:.45}}
+@media (max-height:620px){#otworz .ramka{zoom:.82}}
+@media (prefers-reduced-motion:reduce){#otworz *{animation:none!important}}
+</style>
+<script>
+(function(){
+  const o = document.getElementById('otworz'), niebo = o.querySelector('.niebo');
+  const los = (a, b) => a + Math.random() * (b - a);
+  let html = '';
+  for (let i = 0; i < 60; i++) { const r = los(1, 3); html += '<i style="left:' + los(0, 100) + '%;top:' + los(0, 100) + '%;width:' + r + 'px;height:' + r + 'px;animation-duration:' + los(2, 5) + 's;animation-delay:-' + los(0, 5) + 's"></i>'; }
+  for (let i = 0; i < 12; i++) html += '<u style="left:' + los(0, 95) + '%;animation-duration:' + los(9, 16) + 's;animation-delay:-' + los(0, 16) + 's"></u>';
+  niebo.innerHTML = html;
+  let otwarte = false;
+  o.addEventListener('click', () => {
+    if (otwarte) return; otwarte = true;
+    o.classList.add('otwarta');
+    const b = o.querySelector('.lak').getBoundingClientRect();
+    for (let i = 0; i < 40; i++) {   // złote iskry z pieczęci
+      const s = document.createElement('i'), a = los(0, 6.283), d = los(40, 170);
+      s.style.cssText = 'left:' + (b.left + b.width / 2) + 'px;top:' + (b.top + b.height / 2) + 'px;width:4px;height:4px;animation:none';
+      niebo.parentNode.appendChild(s); s.style.position = 'fixed'; s.style.borderRadius = '50%'; s.style.background = i % 3 ? '#ffd76a' : '#ff9ec7'; s.style.boxShadow = '0 0 8px #ffd76a';
+      s.animate([{transform: 'none', opacity: 1}, {transform: 'translate(' + Math.cos(a) * d + 'px,' + Math.sin(a) * d + 'px)', opacity: 0}], {duration: los(700, 1400), easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards'});
+    }
+    setTimeout(() => o.classList.add('znika'), 1500);
+    setTimeout(() => o.remove(), 2600);
+  });
+  o.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); o.click(); } });
+})();
+</script>
 </body>
 </html>
