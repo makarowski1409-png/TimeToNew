@@ -359,12 +359,24 @@ body:has(#mid.on) .cshint{display:none}
 .stopka .regulamin{animation:oddech 2.2s ease-in-out infinite}
 @keyframes oddech{0%,100%{transform:scale(1);box-shadow:0 0 4px #e8c98a33}50%{transform:scale(1.06);box-shadow:0 0 18px #ffd76aaa;background:#e8c98a30}}
 @media (prefers-reduced-motion:reduce){.stopka .regulamin{animation:none;box-shadow:0 0 12px #ffd76a88}}
-#klauzula{width:min(86vw,360px);padding:28px 24px 18px;text-align:center;color:#fdf6e6;background:linear-gradient(160deg,#1b1f4deb,#0a0d28eb);border:1px solid #e8c98a99;border-radius:18px;box-shadow:0 24px 70px #000b,inset 0 0 30px #e8c98a22}
-#klauzula::backdrop{background:#03040fbb;backdrop-filter:blur(4px)}
-#klauzula h3{font:600 1.35rem var(--serif);color:#fff0c4;margin:0 0 14px}
-#klauzula p{font:500 1.05rem/1.6 var(--body);margin:0 0 18px}
-#klauzula button{padding:8px 24px;border:1px solid #e8c98a;border-radius:999px;background:none;color:#e8c98a;font:600 .9rem var(--serif);letter-spacing:.14em;cursor:pointer}
-#klauzula small{display:block;margin-top:18px;padding-top:10px;border-top:1px dashed #e8c98a55;font:500 .65rem ui-monospace,monospace;letter-spacing:.08em;color:#8fe3b0}
+#klauzula{width:min(86vw,360px);padding:30px 26px 22px;text-align:center;overflow:hidden;color:#fdf6e6;border:1.5px solid transparent;border-radius:20px;
+  background:linear-gradient(165deg,#2b2360eb,#130f36eb 55%,#070a20eb) padding-box,linear-gradient(150deg,#fff0c4,#e8c98a55 30%,#ff9ec7aa 58%,#e8c98a44 78%,#fff0c4) border-box;
+  box-shadow:0 24px 70px #000a,0 0 40px #ff9ec726,inset 0 0 30px #e8c98a22}
+#klauzula[open]{animation:klWej .8s cubic-bezier(.2,.8,.2,1) both}
+#klauzula.zamyka{animation:klWyj .6s ease-in both;pointer-events:none}
+#klauzula::backdrop{background:radial-gradient(circle,#26205c99,#04040fd9);backdrop-filter:blur(3px);animation:klTlo .8s both}
+#klauzula.zamyka::backdrop{animation:klTlo .6s reverse both}
+@keyframes klWej{from{opacity:0;transform:translateY(36px) scale(.9);filter:blur(8px)}}
+@keyframes klWyj{to{opacity:0;transform:translateY(-30px) scale(.94);filter:blur(8px)}}
+@keyframes klTlo{from{opacity:0}}
+#klauzula .pieczec{width:64px;height:64px;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:3px 6px 0 0;line-height:1;border-radius:50%;font:400 1.3rem 'Great Vibes',cursive;color:#3a1c2e;background:linear-gradient(135deg,#fff0c4,#e8c98a 45%,#ff9ec7);box-shadow:0 0 22px #ff9ec766}
+#klauzula h3{font:400 2.3rem/1.2 'Great Vibes',cursive;color:#fff0c4;margin:0;text-shadow:0 0 18px #e8c98a88}
+#klauzula .kreska{display:flex;align-items:center;gap:10px;margin:8px 0 14px;color:#e8c98a;font-size:.75rem}
+#klauzula .kreska::before,#klauzula .kreska::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#e8c98a88,transparent)}
+#klauzula p{font:500 1.12rem/1.65 var(--body);margin:0 0 20px}
+#klauzula button{padding:10px 30px;border:0;border-radius:999px;cursor:pointer;color:#2a1430;font:600 .88rem var(--serif);letter-spacing:.2em;background:linear-gradient(110deg,#e8c98a,#fff0c4 45%,#ffb3d1);box-shadow:0 0 20px #e8c98a55}
+#klauzula small{display:block;margin-top:20px;font:500 .62rem var(--serif);letter-spacing:.22em;color:#e8c98a;opacity:.7}
+@media (prefers-reduced-motion:reduce){#klauzula[open],#klauzula.zamyka{animation:none}}
 </style>
 </head>
 <body>
@@ -1128,7 +1140,9 @@ $('card').addEventListener('scroll', () => { const c = $('card'), b = c.getBound
 
 </script>
 <dialog id="klauzula" aria-labelledby="kl-h">
+  <div class="pieczec" aria-hidden="true">SM</div>
   <h3 id="kl-h"></h3>
+  <div class="kreska" aria-hidden="true">✦</div>
   <p></p>
   <button type="button">PRZYJMUJĘ</button>
   <small></small>
@@ -1139,6 +1153,12 @@ $('card').addEventListener('scroll', () => { const c = $('card'), b = c.getBound
   d.querySelector('h3').textContent = KLAUZULA.h;
   d.querySelector('p').textContent = KLAUZULA.t;
   d.querySelector('small').textContent = KLAUZULA.status;
+  function zamknij(){   // łagodne wygaszenie, potem zamknięcie
+    if (d.classList.contains('zamyka')) return;
+    d.classList.add('zamyka');
+    setTimeout(() => { d.close(); d.classList.remove('zamyka'); }, 600);
+  }
+  d.addEventListener('cancel', e => { e.preventDefault(); zamknij(); });
   // iskierki po „PRZYJMUJĘ”
   d.querySelector('button').addEventListener('click', e => {
     const b = e.currentTarget.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
@@ -1155,9 +1175,9 @@ $('card').addEventListener('scroll', () => { const c = $('card'), b = c.getBound
       for (const q of P) { q.vx *= .97; q.vy = q.vy * .97 + .22 * dt; q.x += q.vx * dt; q.y += q.vy * dt; k.fillStyle = q.col; k.beginPath(); k.arc(q.x, q.y, q.r * (.6 + Math.random() * .6), 0, 6.283); k.fill(); }
       requestAnimationFrame(step);
     })(T0);
-    d.close();   // zamknięcie bez formularza, który bywa blokowany w podglądach
+    zamknij();
   });
-  d.addEventListener('click', e => { if (e.target === d) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); } });
+  d.addEventListener('click', e => { if (e.target === d) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) zamknij(); } });
 })();
 </script>
 </body>
