@@ -1326,6 +1326,17 @@ $('card').addEventListener('scroll', () => { const c = $('card'), b = c.getBound
   for (let i = 0; i < 12; i++) html += '<u style="left:' + los(0, 95) + '%;animation-duration:' + los(9, 16) + 's;animation-delay:-' + los(0, 16) + 's"></u>';
   niebo.innerHTML = html;
   let otwarte = false;
+  // ekran z kieliszkami czeka „na starcie”, żeby jego animacje zagrały dopiero po otwarciu listu
+  const animacje = () => document.getElementById('intro').getAnimations({subtree: true});
+  animacje().forEach(a => { a.pause(); a.currentTime = 0; });
+  const reszta = [...document.querySelectorAll('.cs,.cshint,#moonb,#sd,#fly')];
+  const ukryte = reszta.map(el => { const a = el.animate([{opacity: 0}, {opacity: 0}], {fill: 'forwards', duration: 1}); return a; });
+  function odslon(){
+    animacje().forEach(a => a.play());
+    reszta.forEach((el, i) => { ukryte[i].cancel(); 
+      const koniec = getComputedStyle(el).opacity;
+      el.animate([{opacity: 0}, {opacity: koniec}], {duration: 1400, delay: 2200 + i * 250, fill: 'backwards', easing: 'ease-out'}); });
+  }
   o.addEventListener('click', () => {
     if (otwarte) return; otwarte = true;
     o.classList.add('otwarta');
@@ -1336,7 +1347,7 @@ $('card').addEventListener('scroll', () => { const c = $('card'), b = c.getBound
       niebo.parentNode.appendChild(s); s.style.position = 'fixed'; s.style.borderRadius = '50%'; s.style.background = i % 3 ? '#ffd76a' : '#ff9ec7'; s.style.boxShadow = '0 0 8px #ffd76a';
       s.animate([{transform: 'none', opacity: 1}, {transform: 'translate(' + Math.cos(a) * d + 'px,' + Math.sin(a) * d + 'px)', opacity: 0}], {duration: los(700, 1400), easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards'});
     }
-    setTimeout(() => o.classList.add('znika'), 1500);
+    setTimeout(() => { o.classList.add('znika'); odslon(); }, 1500);
     setTimeout(() => o.remove(), 2600);
   });
   o.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); o.click(); } });
