@@ -348,6 +348,10 @@ body:has(#mid.on) .cshint{display:none}
 .stopka b::before,.stopka b::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#e8c98a88)}
 .stopka b::after{transform:scaleX(-1)}
 @media (prefers-reduced-motion:reduce){.tlo>div{display:none}}
+/* ramka nie przewija się, gdy tekst się mieści */
+#card{overflow:hidden;touch-action:none;overscroll-behavior:none}
+#card.dlugi{overflow-y:auto;touch-action:pan-y}
+.stopka small{display:block;margin-top:8px;font:italic 500 .82rem var(--body);letter-spacing:.06em;text-transform:none}
 </style>
 </head>
 <body>
@@ -507,12 +511,14 @@ function card(i){
     const d = i < 0 ? INTRO : ROZDZIALY[i];
     c.innerHTML = '<div class="no">' + (i < 0 ? '✦' : tl(ST[i])) + '</div><div class="ln"></div><h2></h2>' + d.t.map(() => '<p></p>').join('') + (i < 0 || (i === 0 && A0 === 0) ? '<div class="hint"></div>' : '');
     const dw = n => String(n).padStart(2, '0');
-    c.insertAdjacentHTML('beforeend', '<div class="stopka"><b>✦</b>' + (i < 0 ? '' : dw(i + 1) + ' / ' + dw(N)) + '</div>');
+    c.insertAdjacentHTML('beforeend', '<div class="stopka"><b>✦</b>' + (i < 0 ? '' : dw(i + 1) + ' / ' + dw(N)) + '<small>‹ przesuń po kolejne życzenie</small></div>');
     c.insertAdjacentHTML('afterbegin', '<div class="tlo" aria-hidden="true"><div style="opacity:' + ROZE.przezroczystosc + '">' + Array.from({length: ROZE.ile}, (_, k) => '<i style="left:' + (4 + k * 90 / ROZE.ile) + '%;width:' + ROZE.rozmiar + 'px;height:' + ROZE.rozmiar * .8 + 'px;background:linear-gradient(135deg,' + ROZE.kolor1 + ',' + ROZE.kolor2 + ');animation-duration:' + (ROZE.czas + k % 4 * 2) + 's;animation-delay:-' + (k * 3.7 % ROZE.czas).toFixed(1) + 's"></i>').join('') + '</div><span></span></div>');
     c.querySelector('h2').textContent = d.h;
     c.querySelectorAll('p').forEach((p, k) => p.textContent = d.t[k]);
     const hn = c.querySelector('.hint'); if (hn) hn.textContent = INTRO.hint;
     c.scrollTop = 0; c.classList.remove('out');
+    const st = c.querySelector('.stopka'); c.classList.remove('dlugi');
+    c.classList.toggle('dlugi', st.offsetTop + st.offsetHeight > c.clientHeight + 2);   // przewijanie tylko przy naprawdę długim tekście
   }, 340);
 }
 new ResizeObserver(() => $('card').style.setProperty('--h', $('card').offsetHeight + 'px')).observe($('card'));
@@ -805,7 +811,11 @@ const amb = setInterval(() => { if (clinked || !$('intro')) { clearInterval(amb)
   let h = '';
   for (let k = 0; k < 56; k++) h += '<circle cx="' + Math.random() * 100 + '" cy="' + Math.random() * 200 + '" r="' + (.15 + Math.random() * .32) + '" fill="#fff0c4"/>';
   $('isky').innerHTML = '<svg viewBox="0 0 100 200" preserveAspectRatio="xMidYMid slice">' + h + '</svg>';
-  const ss = setInterval(() => { if (!$('intro')) { clearInterval(ss); return; } const x = Math.random() * W * .6, y = Math.random() * H * .4; for (let k = 0; k < 22; k++) sp(x + k * 4, y + k * 1.6, 3, 1.2, 46, .045 - k * .001, 1.3, 0, .98, 85, 0); }, 2400);
+  setInterval(() => {   // z lewej i z prawej, na pierwszym ekranie i przy zegarze
+    if (mid) return;
+    const d = Math.random() < .5 ? 1 : -1, x = d > 0 ? Math.random() * W * .6 : W * (.4 + Math.random() * .6), y = Math.random() * H * .4;
+    for (let k = 0; k < 24; k++) sp(x + d * k * 4, y + k * 1.6, d * 3, 1.2, 46, .045 - k * .001, 1.3, 0, .98, 85, 0);
+  }, 2090);
   addEventListener('pointerdown', e => { if (!$('intro')) return; for (let k = 0; k < 12; k++) sp(e.clientX, e.clientY, (Math.random() - .5) * 3, (Math.random() - .5) * 3, 45, .025, 1.5, .03, .95, 82, 1); });
   if (document.fonts) document.fonts.load("200px 'Great Vibes'");
 })();
@@ -844,7 +854,15 @@ function spell(txt){
 /* --- złoty koliber --- */
 (function(){
   const f = $('fly'), m = $('msg'); let x = 40, y = 120, tx = 200, ty = 200, n = 0, next = 0, hide;
-  const jump = () => { tx = Math.random() * (W - 70); ty = 70 + Math.random() * (H - 160); };
+  const jump = () => {
+    if (n < 3 || $('intro')) { tx = Math.random() * (W - 70); ty = 70 + Math.random() * (H - 160); return; }
+    // po 3 złapaniach trzyma się lewego boku, przy tarczy i cyfrowej godzinie, z dala od tekstu
+    const z = $('dial').getBoundingClientRect(), g = $('clk').getBoundingClientRect(), k = $('card').getBoundingClientRect();
+    const dol = Math.max(z.top, Math.min(g.bottom + 8, innerWidth < 900 ? k.top : H) - 66), gora = z.top + z.height * .45;
+    ty = gora + Math.random() * Math.max(0, dol - gora);
+    const prawo = ty > z.bottom - 40 ? g.left - 60 : z.left - 58;
+    tx = 2 + Math.random() * Math.max(0, prawo - 2);
+  };
   const złap = () => {
     f.classList.add('used');
     au(); n++; if (!graj('znicz')) tone(1900 + n % 3 * 300, .3, .09, 3200);
@@ -859,8 +877,10 @@ function spell(txt){
   f.addEventListener('pointerdown', e => { e.preventDefault(); złap(); });
   f.addEventListener('click', e => { if (e.detail === 0) złap(); });   // klawiatura
   (function fly(t){
-    if (t > next) { jump(); next = t + 1400 + Math.random() * 1200; }
-    const dx = (tx - x) * .018; x += dx; y += (ty - y) * .018;
+    const zegar = !$('intro');
+    if (t > next) { jump(); next = t + (1400 + Math.random() * 1200) * (zegar ? 1.33 : 1); }
+    const tempo = zegar ? .0135 : .018;   // przy zegarze 25% wolniej
+    const dx = (tx - x) * tempo; x += dx; y += (ty - y) * tempo;
     f.style.transform = 'translate(' + x + 'px,' + (y + Math.sin(t / 180) * 6) + 'px)';
     f.firstElementChild.style.transform = dx < 0 ? 'scaleX(-1)' : '';
     if (Math.random() < .3 && !mid) sp(x + 29, y + 32, 0, .5, 46, .03, 1.3, 0, .97, 75, 1);
@@ -913,7 +933,7 @@ function askTilt(){
 }
 listen();   // działa od razu po otwarciu strony (iPhone dopiero po zgodzie przy kieliszkach)
 // palec: przesuwanie po ekranie też porusza sceną
-addEventListener('touchmove', e => { if (drag) return; const t = e.touches[0]; gx = lim(t.clientX / innerWidth * 2 - 1); gy = lim(t.clientY / innerHeight * 2 - 1); }, {passive: true});
+addEventListener('touchmove', e => { if (drag || e.target.closest('#card')) return; const t = e.touches[0]; gx = lim(t.clientX / innerWidth * 2 - 1); gy = lim(t.clientY / innerHeight * 2 - 1); }, {passive: true});
 // diagnostyka: dopisz #test na końcu adresu
 if (location.hash === '#test') {
   const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:20;background:#000d;color:#fff;font:13px monospace;padding:8px;white-space:pre;pointer-events:none'; document.body.appendChild(d);
@@ -922,7 +942,7 @@ if (location.hash === '#test') {
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { gx = e.clientX / innerWidth * 2 - 1; gy = e.clientY / innerHeight * 2 - 1; } });
 (function(){
   if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
-  const warstwy = [['#sky', 6], ['#isky', 6], ['#mw', 12], ['.cs,.cshint', 22], ['#moonb', 12], ['#intro', -12], ['#dw', -9], ['#card', -5]];
+  const warstwy = [['#sky', 6], ['#isky', 6], ['#mw', 12], ['.cs,.cshint', 22], ['#moonb', 12], ['#intro', -12], ['#dw', -9]];
   (function krok(){
     if (!drag) { const cz = $('intro') ? .5 : .425; cx3 += (gx * cz - cx3) * .07; cy3 += (gy * cz - cy3) * .07; }   // przy kręceniu wskazówką scena stoi
     for (const [sel, m] of warstwy) document.querySelectorAll(sel).forEach(n => n.style.translate = (cx3 * m).toFixed(1) + 'px ' + (cy3 * m).toFixed(1) + 'px');
@@ -970,6 +990,31 @@ $('moonb').addEventListener('click', () => {
   $('moon').querySelector('path').setAttribute('fill', kolor);
   $('moon').style.filter = 'drop-shadow(0 0 18px ' + halo + ') drop-shadow(0 0 6px ' + halo + ')';
 });
+
+/* --- przesunięcie palcem po ramce: kolejne życzenie, wskazówka idzie razem z nim --- */
+(function(){
+  const c = $('card'); let start = null, ruch = false;
+  function idz(krok){
+    if (!ready || mid || ruch) return;
+    const k = Math.max(0, idx + krok), cel = k >= N ? 360 : ST[k];   // po ostatniej karcie wybija północ
+    if (cel === ang) return;
+    ruch = true; au();
+    const od = ang, T0 = performance.now();
+    (function krokAnim(now){
+      if (mid || drag) { ruch = false; return; }
+      const u = Math.max(0, Math.min((now - T0) / 600, 1));
+      ang = od + (cel - od) * (1 - (1 - u) ** 3); upd();
+      if (u < 1) requestAnimationFrame(krokAnim); else ruch = false;
+    })(T0);
+  }
+  c.addEventListener('pointerdown', e => start = {x: e.clientX, y: e.clientY});
+  c.addEventListener('pointercancel', () => start = null);
+  addEventListener('pointerup', e => {
+    if (!start) return;
+    const dx = e.clientX - start.x, dy = e.clientY - start.y; start = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) idz(dx < 0 ? 1 : -1);
+  });
+})();
 
 /* --- złoty blask na ramce karty --- */
 let shimT;
