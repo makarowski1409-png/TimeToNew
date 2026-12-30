@@ -352,6 +352,19 @@ body:has(#mid.on) .cshint{display:none}
 #card{overflow:hidden;touch-action:none;overscroll-behavior:none}
 #card.dlugi{overflow-y:auto;touch-action:pan-y}
 .stopka small{display:block;margin-top:8px;font:italic 500 .82rem var(--body);letter-spacing:.06em;text-transform:none}
+/* wiadomość z regulaminu */
+.stopka .regulamin{display:block;margin:8px auto 0;padding:5px 14px;border:1px solid #e8c98a66;border-radius:999px;background:#e8c98a14;color:var(--gold);font:italic 500 .82rem var(--body);letter-spacing:.04em;cursor:pointer}
+/* oddychający przycisk */
+.stopka:has(.regulamin){opacity:1}
+.stopka .regulamin{animation:oddech 2.2s ease-in-out infinite}
+@keyframes oddech{0%,100%{transform:scale(1);box-shadow:0 0 4px #e8c98a33}50%{transform:scale(1.06);box-shadow:0 0 18px #ffd76aaa;background:#e8c98a30}}
+@media (prefers-reduced-motion:reduce){.stopka .regulamin{animation:none;box-shadow:0 0 12px #ffd76a88}}
+#klauzula{width:min(86vw,360px);padding:28px 24px 18px;text-align:center;color:#fdf6e6;background:linear-gradient(160deg,#1b1f4deb,#0a0d28eb);border:1px solid #e8c98a99;border-radius:18px;box-shadow:0 24px 70px #000b,inset 0 0 30px #e8c98a22}
+#klauzula::backdrop{background:#03040fbb;backdrop-filter:blur(4px)}
+#klauzula h3{font:600 1.35rem var(--serif);color:#fff0c4;margin:0 0 14px}
+#klauzula p{font:500 1.05rem/1.6 var(--body);margin:0 0 18px}
+#klauzula button{padding:8px 24px;border:1px solid #e8c98a;border-radius:999px;background:none;color:#e8c98a;font:600 .9rem var(--serif);letter-spacing:.14em;cursor:pointer}
+#klauzula small{display:block;margin-top:18px;padding-top:10px;border-top:1px dashed #e8c98a55;font:500 .65rem ui-monospace,monospace;letter-spacing:.08em;color:#8fe3b0}
 </style>
 </head>
 <body>
@@ -410,18 +423,18 @@ const DZWIEKI = {
 
 /* ===== TU WPISZ SWOJE TEKSTY (treść bez zmian) ===== */
 const ROZDZIALY = [
-  {h: 'Zatrzymajmy się na chwilę', t: ['Ten rok pędził tak szybko, że rzadko było kiedy powiedzieć coś ważnego. Dlatego zrobiłem Ci zegar, który odlicza ostatnie godziny roku powoli.']},
-  {h: 'Dziękuję', t: ['Za rozmowy, które poprawiały dzień. Za uważność i uśmiech, nawet gdy kalendarz pękał w szwach.', 'Za wspólne lunche, bo to z nich najbardziej zapamiętam ten rok.']},
-  {h: 'Co widzę, patrząc na Ciebie', t: ['Widzę osobę, która potrafi być ciepła i konkretna jednocześnie. To rzadkie i bardzo cenne.']},
-  {h: 'Życzenia na 2027', t: ['Życzę Ci spokoju, który nie wymaga wymówek. Słońca, nawet w środku zimy. I ludzi, przy których możesz odpuścić.']},
-  {h: 'Małe rytuały', t: ['Kawa, krótka wiadomość, wspólny lunch. Właśnie drobiazgi budują dobry rok.']},
-  {h: 'Twoja energia', t: ['Potrafisz wejść do pokoju i sprawić, że robi się lżej. Nie każdy to umie.']},
-  {h: 'Lato w zimie', t: ['Niech wspomnienia ze słońca grzeją Cię w najchłodniejsze dni.']},
-  {h: 'Dla Ciebie i najbliższych', t: ['Życzę Ci wieczórów, na których nic nie musisz, i śmiechu przy wspólnym stole.']},
-  {h: 'Odwaga', t: ['Życzenia odwagi do rzeczy, o których myślisz od dawna, i spokoju, gdy coś nie wyjdzie.']},
-  {h: 'Czas dla siebie', t: ['Zostaw w nowym roku miejsce tylko dla siebie. Bez planów, bez listy zadań.']},
-  {h: 'Ostatni wieczór', t: ['Jeszcze kilka godzin i wszystko zacznie się od nowa. Dobrze zacząć to z lekkim sercem.']},
-  {h: 'Jeszcze chwila', t: ['Zostało kilka minut. Przesuń wskazówkę do samej góry, a zegar wybije północ.']}
+  {h: 'Zatrzymaj czas', t: ['Zanim zacznie się nowe, daj sobie chwilę na oddech. Ten zegar nigdzie się nie spieszy.']},
+  {h: 'Za to, co było', t: ['Za lekcje, których nie było w żadnym planie, i za drobne chwile, które ułożyły ten rok w całość.']},
+  {h: 'Złoty margines', t: ['Warto zostawić sobie w 2027 trochę wolnego miejsca na marginesie — na niespodzianki, które same dopiszą się do historii.']},
+  {h: 'Perspektywa', t: ['Gdy wydaje się, że stoisz w miejscu, przypomnij sobie, że wszystko, co dziś masz, kiedyś było tylko Twoim marzeniem. W 2027 dopiszesz kolejne.']},
+  {h: 'Okruszki', t: ['Ciepły kubek w dłoniach, promień słońca na ścianie, niespodziewany uśmiech w tłumie. To z takich okruchów składa się prawdziwe szczęście..']},
+  {h: 'Światło', t: ['Niech nowy rok przyniesie Ci dni, w których budzisz się z lekką myślą, że będzie dobrze.']},
+  {h: 'Bez pośpiechu', t: ['Nie każda gwiazda musi świecić już w styczniu. Masz własną orbitę — i swój czas na rozkwit.']},
+  {h: 'Bliskość', t: ['Życzę Ci ludzi, przy których nie trzeba niczego udowadniać, i wieczorów, które chce się zapamiętać.']},
+  {h: 'Odwaga', t: ['Nie bój się burzy — naucz się tańczyć w deszczu. Odwagi do rzeczy, o których myślisz od dawna, i spokoju, jeśli coś pójdzie inaczej niż w planie.']},
+  {h: 'Życzenia na 2027', t: ['Nie będę życzyć Ci wielkich rewolucji. Życzę Ci, żeby ten rok nie zabrał niczego, bez czego trudno byłoby Ci wyobrazić sobie życie.']},
+  {h: 'Ostatnia prosta', t: ['Stary rok powoli gaśnie. Zostaw za sobą to, co ciążyło — zabierz tylko to, co dobre.']},
+  {h: 'Północ', t: ['Wszystko jest gotowe. Przesuń wskazówkę na samą górę i otwórz 2027.']}
 ];
 /* ================= PŁATKI RÓŻ: TU DECYDUJESZ ================= */
 const PLATKI = {
@@ -444,6 +457,14 @@ const MUZYKA = {
     [16, 0.2]           // do 16. sekundy rośnie do 100% i tak zostaje
   ]
 };
+// wiadomość, która pojawia się po rozdziale 12/12
+const KLAUZULA = {
+  dopisek: '✉ masz 1 wiadomość z regulaminu',
+  h: 'Klauzula 2027',
+  t: 'Subskrypcja na 2027 została przedłużona automatycznie. Rezygnacja nie istnieje — dziękuję za wybór.',
+  status: 'STATUS: AKTYWNA • OPŁATA: UŚMIECH'
+};
+let przeczytane = false;   // true po dojściu do 12/12
 const KONIEC = {t1: 'Szczęśliwego Nowego Roku!!!', t2: '', podpis: 'SM'};
 const INTRO = {h: 'Ostatnie godziny roku', t: ['Przeciągnij złotą wskazówkę zgodnie z ruchem zegara. Każda godzina odsłoni kolejną kartę.'], hint: '↻ przeciągnij wskazówkę'};
 
@@ -558,6 +579,12 @@ function card(i){
     c.innerHTML = '<div class="no">' + (i < 0 ? '✦' : tl(ST[i])) + '</div><div class="ln"></div><h2></h2>' + d.t.map(() => '<p></p>').join('') + (i < 0 || (i === 0 && A0 === 0) ? '<div class="hint"></div>' : '');
     const dw = n => String(n).padStart(2, '0');
     c.insertAdjacentHTML('beforeend', '<div class="stopka"><b>✦</b>' + (i < 0 ? '' : dw(i + 1) + ' / ' + dw(N)) + '<small>‹ przesuń po kolejne życzenie</small></div>');
+    if (i === N - 1) przeczytane = true;
+    if (przeczytane) {   // zamiast podpowiedzi o przesuwaniu
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'regulamin'; b.textContent = KLAUZULA.dopisek;
+      b.onclick = () => document.getElementById('klauzula').showModal();
+      c.querySelector('.stopka small').replaceWith(b);
+    }
     c.insertAdjacentHTML('afterbegin', '<div class="tlo" aria-hidden="true"><div style="opacity:' + ROZE.przezroczystosc + '">' + Array.from({length: ROZE.ile}, (_, k) => '<i style="left:' + (4 + k * 90 / ROZE.ile) + '%;width:' + ROZE.rozmiar + 'px;height:' + ROZE.rozmiar * .8 + 'px;background:linear-gradient(135deg,' + ROZE.kolor1 + ',' + ROZE.kolor2 + ');animation-duration:' + (ROZE.czas + k % 4 * 2) + 's;animation-delay:-' + (k * 3.7 % ROZE.czas).toFixed(1) + 's"></i>').join('') + '</div><span></span></div>');
     c.querySelector('h2').textContent = d.h;
     c.querySelectorAll('p').forEach((p, k) => p.textContent = d.t[k]);
@@ -1099,6 +1126,39 @@ function shim(x, y){
 $('card').addEventListener('touchmove', e => shim(e.touches[0].clientX, e.touches[0].clientY), {passive: true});
 $('card').addEventListener('scroll', () => { const c = $('card'), b = c.getBoundingClientRect(); shim(b.right, b.top + b.height * c.scrollTop / Math.max(1, c.scrollHeight - c.clientHeight)); });
 
+</script>
+<dialog id="klauzula" aria-labelledby="kl-h">
+  <h3 id="kl-h"></h3>
+  <p></p>
+  <button type="button">PRZYJMUJĘ</button>
+  <small></small>
+</dialog>
+<script>
+(function(){
+  const d = document.getElementById('klauzula');
+  d.querySelector('h3').textContent = KLAUZULA.h;
+  d.querySelector('p').textContent = KLAUZULA.t;
+  d.querySelector('small').textContent = KLAUZULA.status;
+  // iskierki po „PRZYJMUJĘ”
+  d.querySelector('button').addEventListener('click', e => {
+    const b = e.currentTarget.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
+    const c = document.createElement('canvas'), k = c.getContext('2d');
+    c.width = innerWidth; c.height = innerHeight; c.style.cssText = 'position:fixed;inset:0;z-index:30;pointer-events:none';
+    document.body.appendChild(c);
+    const P = Array.from({length: 160}, () => { const a = Math.random() * 6.283, v = 2 + Math.random() * 8;
+      return {x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 3, r: 1 + Math.random() * 2.4, col: ['#fff0c4', '#ffd76a', '#ff9ec7', '#ffffff'][Math.random() * 4 | 0]}; });
+    const T0 = performance.now(); let prev = T0;
+    (function step(now){
+      const u = (now - T0) / 1800, dt = Math.max(0, Math.min((now - prev) / 16.67, 3)); prev = now;
+      if (u >= 1) { c.remove(); return; }
+      k.clearRect(0, 0, c.width, c.height); k.globalAlpha = Math.max(0, Math.min(1, (1 - u) * 1.6));
+      for (const q of P) { q.vx *= .97; q.vy = q.vy * .97 + .22 * dt; q.x += q.vx * dt; q.y += q.vy * dt; k.fillStyle = q.col; k.beginPath(); k.arc(q.x, q.y, q.r * (.6 + Math.random() * .6), 0, 6.283); k.fill(); }
+      requestAnimationFrame(step);
+    })(T0);
+    d.close();   // zamknięcie bez formularza, który bywa blokowany w podglądach
+  });
+  d.addEventListener('click', e => { if (e.target === d) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); } });
+})();
 </script>
 </body>
 </html>
