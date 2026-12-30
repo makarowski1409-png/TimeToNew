@@ -372,7 +372,7 @@ body:has(#mid.on) .cshint{display:none}
 </div>
 <div id="shim" aria-hidden="true"></div>
 <div id="flash"></div>
-<div id="intro"><div class="ik">Dla Pauliny</div><div class="il"></div><h1>Ostatnie godziny roku</h1><div class="id">31 grudnia 2026</div><button id="go" aria-label="Stuknij kieliszkami"><svg id="gsv" viewBox="0 0 240 200"></svg><span>stuknij kieliszkami</span></button></div>
+<div id="intro"><div class="ik">W BLASKU GWIAZD</div><div class="il"></div><h1>Ostatnie godziny roku</h1><div class="id">31 grudnia 2026</div><button id="go" aria-label="Stuknij kieliszkami"><svg id="gsv" viewBox="0 0 240 200"></svg><span>stuknij kieliszkami</span></button></div>
 <div id="cnt"></div>
 <div id="mid"><div id="yr">2027</div><div id="fb"><h3 id="f1"></h3><div class="fl2"></div><p id="f2"></p><div class="sg" id="f3"></div><div class="stamp">00:00 · Warszawa<br>edycja limitowana 1/1</div><button id="re">Ja Chce Jeszcze Raz</button></div></div>
 <button id="fly" aria-label="Złap kolibra"><svg viewBox="0 0 60 60" width="58" height="58"><path class="wg" d="M30 32Q22 4 8 6Q14 26 28 36Z" fill="#ff9ec7"/><path d="M14 46L26 34Q34 24 42 28L56 24L44 33Q40 44 26 40Z" fill="#f2c86b"/><circle cx="41" cy="31" r="1.5" fill="#120f36"/></svg><span>złap mnie ✦</span><span>złap mnie ✦</span></button>
@@ -866,7 +866,7 @@ $('go').onclick = () => {
     const r = $('gsv').getBoundingClientRect(), cx = r.left + r.width * .5, cy = r.top + r.height * .13;
     for (let j = 0; j < 3; j++) setTimeout(() => { const o = document.createElement('div'); o.className = 'ring'; o.style.left = cx + 'px'; o.style.top = cy + 'px'; document.body.appendChild(o); setTimeout(() => o.remove(), 1500); }, j * 220);
     for (let j = 0; j < 36; j++) sp(cx, cy, (Math.random() - .5) * 5, -4 - Math.random() * 6, 46, .012, 1.8, .22, .98, 82, 0);
-    $('go').querySelector('span').textContent = 'Na zdrowie, Paulino ✦';
+    $('go').querySelector('span').textContent = 'Na zdrowie✦';
     if (!graj('kieliszki')) { tone(2637, .6, .14); tone(3520, .4, .09); tone(4186, .3, .06); } flash(); shakeIt();
     for (let i = 0; i < 80; i++) { const a = Math.random() * 6.283, v = Math.random() * 6; sp(cx, cy, Math.cos(a) * v, Math.sin(a) * v - 1, 38 + Math.random() * 20, .016, 1.6, .09, .94, 78, 1); }
   }, 1430);
@@ -937,7 +937,7 @@ function spell(txt){
     f.classList.add('used');
     au(); n++; if (!graj('znicz')) tone(1900 + n % 3 * 300, .3, .09, 3200);
     for (let i = 0; i < 28; i++) { const a = Math.random() * 6.283, v = Math.random() * 4; sp(x + 29, y + 29, Math.cos(a) * v, Math.sin(a) * v, 46, .02, 1.6, .05, .94, 80, 1); }
-    m.textContent = n % 3 === 1 ? 'Prawie! Spróbuj jeszcze raz.' : n % 3 === 2 ? 'Już prawie go masz…' : 'Masz go! Odblokowane złoto-szmaragdowe fajerwerki. Pomyśl życzenie, Paulino.';
+    m.textContent = n % 3 === 1 ? 'Prawie! Spróbuj jeszcze raz.' : n % 3 === 2 ? 'Już prawie go masz…' : 'Masz go! Odblokowane złoto-szmaragdowe fajerwerki. Pomyśl Życzenie.';
     if (n % 3 === 0) { gold = true; const x0 = x + 29, y0 = y + 29;
       for (let k = 0; k <= 70; k++) setTimeout(() => { const u = k / 70; sp(x0 + (W - 2 * x0) * u, y0 + (H * .2 - y0) * u - Math.sin(u * Math.PI) * H * .18, 0, 0, 45, .011, 2.4, 0, 1, 74, 0); }, k * 9);
       setTimeout(() => rocket(W * .3, H * .2, true, 'ring'), 700); setTimeout(() => rocket(W * .7, H * .26, true, 'dual'), 1000); }
