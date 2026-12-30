@@ -412,15 +412,15 @@ body:has(#mid.on) .cshint{display:none}
    ====================================================== */
 /* ================= DŁUGOŚĆ FINAŁU ================= */
 const FINAL = {
-  odliczanie: 0.8,  // sekundy na jedną cyfrę (1 = tak jak dawniej)
-  pokaz: 0.4        // długość fajerwerków po 2027 (1 = dawniej, 0.6 = o 40% krócej)
+  odliczanie: 0.65,  // sekundy na jedną cyfrę (1 = tak jak dawniej)
+  pokaz: 0.65        // długość fajerwerków po 2027 (1 = dawniej, 0.6 = o 40% krócej)
 };
 /* ================= GŁOŚNOŚĆ EFEKTÓW =================
    1 = normalnie, 0.5 = o połowę ciszej, 0 = cisza, 1.5 = głośniej.
    Działa na dźwięki wbudowane i na Twoje pliki z DZWIEKI. */
 const GLOSNOSC = {
-  fajerwerki:   0.6,  // wystrzały i świst rakiet (25% ciszej)
-  kieliszki:    0.7,
+  fajerwerki:   0.75,  // wystrzały i świst rakiet (25% ciszej)
+  kieliszki:    1,
   imie:         1,
   wejscie:      1,
   ksiezyc:      1,
@@ -431,7 +431,9 @@ const GLOSNOSC = {
   tykanie:      1,
   sekret:       1,
   polnoc:       1,
-  odliczanie:   1
+  odliczanie:   1,
+  regulamin:    1,
+  przyjmuje:    1
 };
 const G = k => GLOSNOSC[k] ?? 1;
 const ROZE = {
@@ -454,6 +456,8 @@ const DZWIEKI = {
   sekret:       '',   // gwiazdka ok. 23:45
   polnoc:       '',   // zegar dobił do 24:00
   odliczanie:   '',   // każda liczba od 10 do 0 (plik do 1 s)
+  regulamin:    '',   // otwarcie wiadomości z regulaminu
+  przyjmuje:    '',   // kliknięcie „PRZYJMUJĘ”
   fajerwerki:   ''    // każdy wybuch (krótki plik)
 };
 
@@ -481,15 +485,23 @@ const PLATKI = {
   dlugoscFali: 6,   // ile sekund trwa wielka fala
   dywan:  0.60   // wysokość dywanu na dole: 0.13 = 13% ekranu
 };
+/* ======= MUZYKA NA WSTĘPIE (do stuknięcia kieliszkami) ======= */
+const MUZYKA_WSTEP = {
+  plik: '',          // np. 'wstep.mp3'  (puste = bez muzyki)
+  glosnosc: 0.5,     // 0 = cisza, 1 = pełna
+  odSekundy: 0,      // od której sekundy utworu
+  petla: true,       // true = w kółko
+  wyciszanie: 1.2    // ile sekund wygasa po stuknięciu
+};
 /* ============ MUZYKA NA EKRANIE Z ZEGAREM ============ */
 const MUZYKA_ZEGAR = {
-  plik: 'TheEND.mp3',            // np. 'zegar.mp3'  (puste = bez muzyki)
+  plik: '',            // np. 'zegar.mp3'  (puste = bez muzyki)
   start: 1,            // po ilu sekundach od stuknięcia kieliszkami
   odSekundy: 0,        // od której sekundy utworu
   petla: true,
   glosnosc: [          // [sekunda od startu, głośność 0..1]
-    [0, 0.2],
-    [4, 0.2]
+    [0, 0],
+    [4, 0.5]
   ]
 };
 /* ================= MUZYKA FINAŁU (MP3) ================= */
@@ -640,7 +652,7 @@ function card(i){
     if (i === N - 1) przeczytane = true;
     if (przeczytane) {   // zamiast podpowiedzi o przesuwaniu
       const b = document.createElement('button'); b.type = 'button'; b.className = 'regulamin'; b.textContent = KLAUZULA.dopisek;
-      b.onclick = () => document.getElementById('klauzula').showModal();
+      b.onclick = () => { au(); if (!graj('regulamin')) { bell(659, .09 * G('regulamin')); setTimeout(() => bell(988, .07 * G('regulamin')), 160); } document.getElementById('klauzula').showModal(); };
       c.querySelector('.stopka small').replaceWith(b);
     }
     c.insertAdjacentHTML('afterbegin', '<div class="tlo" aria-hidden="true"><div style="opacity:' + ROZE.przezroczystosc + '">' + Array.from({length: ROZE.ile}, (_, k) => '<i style="left:' + (4 + k * 90 / ROZE.ile) + '%;width:' + ROZE.rozmiar + 'px;height:' + ROZE.rozmiar * .8 + 'px;background:linear-gradient(135deg,' + ROZE.kolor1 + ',' + ROZE.kolor2 + ');animation-duration:' + (ROZE.czas + k % 4 * 2) + 's;animation-delay:-' + (k * 3.7 % ROZE.czas).toFixed(1) + 's"></i>').join('') + '</div><span></span></div>');
@@ -1184,6 +1196,27 @@ function shim(x, y){
 $('card').addEventListener('touchmove', e => shim(e.touches[0].clientX, e.touches[0].clientY), {passive: true});
 $('card').addEventListener('scroll', () => { const c = $('card'), b = c.getBoundingClientRect(); shim(b.right, b.top + b.height * c.scrollTop / Math.max(1, c.scrollHeight - c.clientHeight)); });
 
+
+/* --- muzyka na wstępie --- */
+(function(){
+  const U = MUZYKA_WSTEP; if (!U.plik) return;
+  const m = new Audio(U.plik); m.loop = U.petla; m.preload = 'auto'; m.volume = U.glosnosc;
+  m.addEventListener('loadedmetadata', () => m.currentTime = U.odSekundy);
+  let koniec = false;
+  // telefon pozwala na dźwięk dopiero po dotknięciu ekranu, więc próbujemy od razu i ponawiamy przy dotknięciu
+  const graMuzyka = e => { if (!koniec && snd && m.paused && !(e && e.target.closest('#go,#sd'))) m.play().catch(() => {}); };
+  graMuzyka();
+  addEventListener('pointerup', graMuzyka);
+  $('sd').addEventListener('click', () => { m.muted = !snd; graMuzyka(); });
+  $('go').addEventListener('click', () => {
+    if (koniec) return; koniec = true;
+    const T0 = performance.now(), v = m.volume;
+    const t = setInterval(() => {
+      const u = (performance.now() - T0) / 1000 / U.wyciszanie;
+      if (u >= 1) { m.pause(); clearInterval(t); } else m.volume = v * (1 - u);
+    }, 50);
+  });
+})();
 </script>
 <dialog id="klauzula" aria-labelledby="kl-h">
   <div class="pieczec" aria-hidden="true">SM</div>
@@ -1207,6 +1240,7 @@ $('card').addEventListener('scroll', () => { const c = $('card'), b = c.getBound
   d.addEventListener('cancel', e => { e.preventDefault(); zamknij(); });
   // iskierki po „PRZYJMUJĘ”
   d.querySelector('button').addEventListener('click', e => {
+    au(); if (!graj('przyjmuje')) [784, 988, 1319, 1568].forEach((f, i) => setTimeout(() => tone(f, .9, .08 * G('przyjmuje')), i * 90));
     const b = e.currentTarget.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
     const c = document.createElement('canvas'), k = c.getContext('2d');
     c.width = innerWidth; c.height = innerHeight; c.style.cssText = 'position:fixed;inset:0;z-index:30;pointer-events:none';
