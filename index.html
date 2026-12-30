@@ -648,7 +648,7 @@ function card(i){
     const d = i < 0 ? INTRO : ROZDZIALY[i];
     c.innerHTML = '<div class="no">' + (i < 0 ? '✦' : tl(ST[i])) + '</div><div class="ln"></div><h2></h2>' + d.t.map(() => '<p></p>').join('') + (i < 0 || (i === 0 && A0 === 0) ? '<div class="hint"></div>' : '');
     const dw = n => String(n).padStart(2, '0');
-    c.insertAdjacentHTML('beforeend', '<div class="stopka"><b>✦</b>' + (i < 0 ? '' : dw(i + 1) + ' / ' + dw(N)) + '<small>‹ przesuń po kolejne życzenie</small></div>');
+    c.insertAdjacentHTML('beforeend', '<div class="stopka"><b>✦</b>' + (i < 0 ? '' : dw(i + 1) + ' / ' + dw(N)) + '<small>‹ ‹ przesuń po kolejne życzenie</small></div>');
     if (i === N - 1) przeczytane = true;
     if (przeczytane) {   // zamiast podpowiedzi o przesuwaniu
       const b = document.createElement('button'); b.type = 'button'; b.className = 'regulamin'; b.textContent = KLAUZULA.dopisek;
