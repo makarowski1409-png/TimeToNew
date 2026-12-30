@@ -487,21 +487,21 @@ const PLATKI = {
 };
 /* ======= MUZYKA NA WSTĘPIE (do stuknięcia kieliszkami) ======= */
 const MUZYKA_WSTEP = {
-  plik: '',          // np. 'wstep.mp3'  (puste = bez muzyki)
-  glosnosc: 0.5,     // 0 = cisza, 1 = pełna
+  plik: 'TheEND.mp3',          // np. 'wstep.mp3'  (puste = bez muzyki)
+  glosnosc: 0.3,     // 0 = cisza, 1 = pełna
   odSekundy: 0,      // od której sekundy utworu
   petla: true,       // true = w kółko
   wyciszanie: 1.2    // ile sekund wygasa po stuknięciu
 };
 /* ============ MUZYKA NA EKRANIE Z ZEGAREM ============ */
 const MUZYKA_ZEGAR = {
-  plik: '',            // np. 'zegar.mp3'  (puste = bez muzyki)
+  plik: 'TheEND.mp3',            // np. 'zegar.mp3'  (puste = bez muzyki)
   start: 1,            // po ilu sekundach od stuknięcia kieliszkami
   odSekundy: 0,        // od której sekundy utworu
   petla: true,
   glosnosc: [          // [sekunda od startu, głośność 0..1]
     [0, 0],
-    [4, 0.5]
+    [4, 0.3]
   ]
 };
 /* ================= MUZYKA FINAŁU (MP3) ================= */
