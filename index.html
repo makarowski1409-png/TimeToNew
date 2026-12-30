@@ -796,7 +796,7 @@ $('go').onclick = () => {
     const r = $('gsv').getBoundingClientRect(), cx = r.left + r.width * .5, cy = r.top + r.height * .13;
     for (let j = 0; j < 3; j++) setTimeout(() => { const o = document.createElement('div'); o.className = 'ring'; o.style.left = cx + 'px'; o.style.top = cy + 'px'; document.body.appendChild(o); setTimeout(() => o.remove(), 1500); }, j * 220);
     for (let j = 0; j < 36; j++) sp(cx, cy, (Math.random() - .5) * 5, -4 - Math.random() * 6, 46, .012, 1.8, .22, .98, 82, 0);
-    $('go').querySelector('span').textContent = 'Na zdrowie, Paulino ✦';
+    $('go').querySelector('span').textContent = 'Na Zdrowie✦';
     if (!graj('kieliszki')) { tone(2637, .6, .14); tone(3520, .4, .09); tone(4186, .3, .06); } flash(); shakeIt();
     for (let i = 0; i < 80; i++) { const a = Math.random() * 6.283, v = Math.random() * 6; sp(cx, cy, Math.cos(a) * v, Math.sin(a) * v - 1, 38 + Math.random() * 20, .016, 1.6, .09, .94, 78, 1); }
   }, 1430);
