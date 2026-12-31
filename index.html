@@ -491,16 +491,16 @@ const MUZYKA_WSTEP = {
   glosnosc: 0.3,     // 0 = cisza, 1 = pełna
   odSekundy: 0,      // od której sekundy utworu
   petla: true,       // true = w kółko
-  wyciszanie: 1.2    // ile sekund wygasa po stuknięciu
+  wyciszanie: 1    // ile sekund wygasa po stuknięciu
 };
 /* ============ MUZYKA NA EKRANIE Z ZEGAREM ============ */
 const MUZYKA_ZEGAR = {
   plik: 'zegar.mp3',            // np. 'zegar.mp3'  (puste = bez muzyki)
-  start: 1,            // po ilu sekundach od stuknięcia kieliszkami
+  start: 0.1,            // po ilu sekundach od stuknięcia kieliszkami
   odSekundy: 0,        // od której sekundy utworu
   petla: true,
   glosnosc: [          // [sekunda od startu, głośność 0..1]
-    [0, 0],
+    [0, 0.3],
     [4, 0.3]
   ]
 };
@@ -512,19 +512,19 @@ const MUZYKA = {
   petla: true,         // true = po końcu gra od nowa
   glosnosc: [           // [sekunda od startu, głośność 0..1]; pomiędzy punktami zmienia się płynnie
     [0, 0.6],           // start: 20%
-    [6, 0.7],           // do 6. sekundy nadal 20%
-    [16, 0.7]           // do 16. sekundy rośnie do 100% i tak zostaje
+    [6, 0.6],           // do 6. sekundy nadal 20%
+    [16, 0.6]           // do 16. sekundy rośnie do 100% i tak zostaje
   ]
 };
 // wiadomość, która pojawia się po rozdziale 12/12
 const KLAUZULA = {
   dopisek: '✉ masz 1 wiadomość z regulaminu',
-  h: 'Klauzula 2027',
+  h: 'Subskrybcja 2027',
   t: 'Subskrypcja na 2027 została przedłużona automatycznie. Rezygnacja nie istnieje — dziękuję za wybór.',
   status: 'STATUS: AKTYWNA • OPŁATA: UŚMIECH'
 };
 let przeczytane = false;   // true po dojściu do 12/12
-const KONIEC = {t1: 'Szczęśliwego Nowego Roku!!!', t2: '', podpis: 'SM'};
+const KONIEC = {t1: 'Szczęśliwego Nowego Roku!', t2: '', podpis: 'SM'};
 const INTRO = {h: 'Ostatnie godziny roku', t: ['Przeciągnij złotą wskazówkę zgodnie z ruchem zegara. Każda godzina odsłoni kolejną kartę.'], hint: '↻ przeciągnij wskazówkę'};
 
 const $ = id => document.getElementById(id), pick = a => a[Math.random() * a.length | 0], N = ROZDZIALY.length, RM = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
