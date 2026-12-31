@@ -1348,8 +1348,8 @@ animacje().forEach(a => { a.playbackRate = TEMPO; a.play(); });
       niebo.parentNode.appendChild(s); s.style.position = 'fixed'; s.style.borderRadius = '50%'; s.style.background = i % 3 ? '#ffd76a' : '#ff9ec7'; s.style.boxShadow = '0 0 8px #ffd76a';
       s.animate([{transform: 'none', opacity: 1}, {transform: 'translate(' + Math.cos(a) * d + 'px,' + Math.sin(a) * d + 'px)', opacity: 0}], {duration: los(700, 1400), easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards'});
     }
-    setTimeout(() => { o.classList.add('znika'); odslon(); }, 1900);
-    setTimeout(() => o.remove(), 3000);
+    setTimeout(() => { o.classList.add('znika'); odslon(); }, 3000);
+    setTimeout(() => o.remove(), 4000);
   });
   o.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); o.click(); } });
 })();
