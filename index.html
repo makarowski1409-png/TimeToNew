@@ -1349,9 +1349,45 @@ animacje().forEach(a => { a.playbackRate = TEMPO; a.play(); });
       s.animate([{transform: 'none', opacity: 1}, {transform: 'translate(' + Math.cos(a) * d + 'px,' + Math.sin(a) * d + 'px)', opacity: 0}], {duration: los(700, 1400), easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards'});
     }
     setTimeout(() => { o.classList.add('znika'); odslon(); }, 1900);
-    setTimeout(() => o.remove(), 2600);
+    setTimeout(() => o.remove(), 3000);
   });
   o.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); o.click(); } });
+})();
+</script>
+<!-- wejście ekranu z listem, krok po kroku -->
+<style>
+#otworz{--w:1.5}  /* TEMPO WEJŚCIA: 1 = teraz, 1.5 = wolniej, 0.7 = szybciej */
+#otworz .ramka{animation:wRamka calc(1.3s*var(--w)) calc(.6s*var(--w)) cubic-bezier(.7,0,.2,1) backwards}
+#otworz .o-nad{animation:wNad calc(1.2s*var(--w)) calc(1.3s*var(--w)) cubic-bezier(.2,.8,.2,1) backwards}
+#otworz .o-imie{animation:wPisz calc(1.6s*var(--w)) calc(1.7s*var(--w)) cubic-bezier(.45,0,.3,1) backwards,oBlysk 5s calc(3.3s*var(--w)) linear infinite}
+#otworz .o-kreska{animation:wKreska calc(1s*var(--w)) calc(2.7s*var(--w)) cubic-bezier(.2,.8,.2,1) backwards}
+#otworz .koperta{animation:wKoperta calc(1.4s*var(--w)) calc(2.9s*var(--w)) cubic-bezier(.2,.9,.25,1) backwards,oUnosi 4s calc(4.3s*var(--w)) ease-in-out infinite}
+#otworz .lak{animation:wPieczec calc(.7s*var(--w)) calc(4.1s*var(--w)) cubic-bezier(.3,1.5,.5,1) backwards,oPuls 2.2s calc(4.8s*var(--w)) ease-in-out infinite}
+#otworz .lak::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #fff0c4;opacity:0;animation:wFala 1.1s calc(4.5s*var(--w)) ease-out}
+#otworz .o-dotknij{animation:wDol calc(1s*var(--w)) calc(4.6s*var(--w)) backwards,oMig 2.4s calc(5.6s*var(--w)) ease-in-out infinite}
+#otworz .o-data{animation:wDol calc(1s*var(--w)) calc(5s*var(--w)) backwards}
+@keyframes wRamka{0%{opacity:0;clip-path:inset(49.5% 50% round 24px);filter:brightness(3)}25%{opacity:1;clip-path:inset(49.5% 0 round 24px)}100%{clip-path:inset(-90px round 24px);filter:brightness(1)}}
+@keyframes wNad{from{opacity:0;letter-spacing:1em;filter:blur(6px)}}
+@keyframes wPisz{from{clip-path:inset(-20% 100% -30% 0);filter:blur(3px)}to{clip-path:inset(-20% -8% -30% 0);filter:blur(0)}}
+@keyframes wKreska{from{opacity:0;transform:scaleX(0)}}
+@keyframes wKoperta{0%{opacity:0;transform:translateY(90px) rotate(-14deg) scale(.55)}65%{opacity:1;transform:translateY(-10px) rotate(3deg) scale(1.04)}100%{transform:none}}
+@keyframes wPieczec{from{opacity:0;transform:scale(3) rotate(-40deg)}}
+@keyframes wFala{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(2.8)}}
+@keyframes wDol{from{opacity:0;transform:translateY(16px);filter:blur(4px)}}
+</style>
+<script>
+(function(){
+  const o = document.getElementById('otworz');
+  if (!o || !o.animate || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const w = parseFloat(getComputedStyle(o).getPropertyValue('--w')) || 1;
+  // gwiazdy zapalają się po kolei, płatki dołączają później
+  o.querySelectorAll('.niebo i').forEach(s => s.animate([{opacity: 0, transform: 'scale(0)'}, {opacity: 1, transform: 'scale(2.2)', offset: .6}, {opacity: 1, transform: 'scale(1)'}], {duration: 900 * w, delay: Math.random() * 2200 * w, fill: 'backwards'}));
+  o.querySelectorAll('.niebo u').forEach(p => p.animate([{opacity: 0}, {opacity: .45}], {duration: 1500 * w, delay: (2500 + Math.random() * 2000) * w, fill: 'backwards'}));
+  // spadająca gwiazda, z której „rozwija się” ramka
+  const k = document.createElement('div');
+  k.style.cssText = 'position:absolute;left:50%;top:50%;width:150px;height:3px;margin:-1px 0 0 -150px;border-radius:3px;pointer-events:none;background:linear-gradient(90deg,transparent,#e8c98a,#fff);box-shadow:0 0 14px #ffd76a;transform-origin:100% 50%;opacity:0';
+  o.appendChild(k);
+  k.animate([{opacity: 0, transform: 'translate(-60vw,-42vh) rotate(36deg)'}, {opacity: 1, offset: .2}, {opacity: 1, transform: 'translate(0,0) rotate(36deg)', offset: .92}, {opacity: 0, transform: 'translate(0,0) rotate(36deg) scaleX(.1)'}], {duration: 800 * w, easing: 'cubic-bezier(.5,0,.6,1)', fill: 'both'}).onfinish = () => k.remove();
 })();
 </script>
 </body>
