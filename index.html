@@ -1332,7 +1332,7 @@ $('card').addEventListener('scroll', () => { const c = $('card'), b = c.getBound
   const reszta = [...document.querySelectorAll('.cs,.cshint,#moonb,#sd,#fly')];
   const ukryte = reszta.map(el => { const a = el.animate([{opacity: 0}, {opacity: 0}], {fill: 'forwards', duration: 1}); return a; });
   function odslon(){
-    const TEMPO = 0.5/;   // 1 = jak teraz, 0.5 = dwa razy wolniej, 1.5 = szybciej
+    const TEMPO = 0.5;   // 1 = jak teraz, 0.5 = dwa razy wolniej, 1.5 = szybciej
 animacje().forEach(a => { a.playbackRate = TEMPO; a.play(); });
     reszta.forEach((el, i) => { ukryte[i].cancel(); 
       const koniec = getComputedStyle(el).opacity;
